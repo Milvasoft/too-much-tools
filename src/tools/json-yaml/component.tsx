@@ -23,6 +23,7 @@ export default function JsonYamlTool({ initialInput }: ToolComponentProps) {
       backward={yamlToJson}
       example={EXAMPLE}
       initialInput={initialInput}
+      createWorker={() => new Worker(new URL("./worker.ts", import.meta.url))}
     />
   );
 }

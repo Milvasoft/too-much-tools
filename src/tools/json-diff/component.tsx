@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
-import { diffJson, type ChangeType } from "./logic";
+import { useWorkerTransform } from "@/lib/worker/useWorkerTransform";
+import { diffJson, type ChangeType, type JsonDiffResult } from "./logic";
+
+const EMPTY: JsonDiffResult = { changes: [], added: 0, removed: 0, changed: 0 };
 
 const BADGE: Record<ChangeType, string> = {
   added: "text-success",
@@ -25,15 +28,19 @@ export default function JsonDiffTool({ initialInput }: ToolComponentProps) {
     if (initialInput !== undefined) setA(initialInput);
   }, [initialInput]);
 
-  const { result, error } = useMemo(() => {
-    if (!a.trim() || !b.trim())
-      return { result: null, error: null as string | null };
-    try {
-      return { result: diffJson(a, b), error: null };
-    } catch (e) {
-      return { result: null, error: e instanceof Error ? e.message : "Invalid JSON" };
-    }
-  }, [a, b]);
+  const hasBoth = a.trim().length > 0 && b.trim().length > 0;
+  const { result: rawResult, error: rawError } = useWorkerTransform<
+    { a: string; b: string },
+    JsonDiffResult
+  >({
+    createWorker: () => new Worker(new URL("./worker.ts", import.meta.url)),
+    buildRequest: () => ({ a, b }),
+    compute: (r) => (!r.a.trim() || !r.b.trim() ? EMPTY : diffJson(r.a, r.b)),
+    size: a.length + b.length,
+    deps: [a, b],
+  });
+  const result = hasBoth ? rawResult : null;
+  const error = hasBoth ? rawError : null;
 
   return (
     <div className="flex flex-col gap-3">

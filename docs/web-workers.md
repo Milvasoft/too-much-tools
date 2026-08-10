@@ -62,10 +62,42 @@ useEffect(() => {
 recognizes to bundle the worker. Always provide a main-thread fallback in case
 worker creation fails.
 
+## The easy way: `useWorkerTransform`
+
+For a single input → output transform, use the hook instead of wiring the
+client by hand. It runs on the main thread for small inputs and offloads to the
+worker above a size threshold, with an automatic fallback:
+
+```tsx
+const { result, error, pending } = useWorkerTransform<Req, Res>({
+  createWorker: () => new Worker(new URL("./worker.ts", import.meta.url)),
+  buildRequest: () => ({ sql: input, options }),
+  compute: (r) => formatSql(r.sql, r.options), // main-thread + fallback
+  size: input.length,
+  deps: [input, options],
+  threshold: 20_000,
+});
+```
+
+Callbacks are read through refs, so invalidation is controlled entirely by
+`deps` + `size` (no render loops). Omit `createWorker` to always run on the main
+thread.
+
+### Bidirectional converters
+
+`BiConverter` accepts an optional `createWorker`, so JSON ↔ YAML / XML / CSV
+offload automatically. The worker handles a `BiConverterRequest` (`{ dir, input }`).
+
+## Tools using workers
+
+`text-compare`, `sql-formatter`, `json-diff`, and the `json-yaml` / `json-xml` /
+`json-csv` converters. Add more by giving a tool a `worker.ts` and the hook.
+
 ## Reference implementation
 
-See `src/tools/text-compare/` — it uses a worker for large diffs, falls back to
-the main thread, and shares `logic.ts` between both paths.
+See `src/tools/sql-formatter/` (hook + `worker.ts`) and `src/tools/text-compare/`
+(manual `WorkerClient`) — both share `logic.ts` between the worker and the
+main-thread fallback.
 
 ## Why this shape
 

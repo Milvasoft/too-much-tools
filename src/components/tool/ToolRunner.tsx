@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { getEntry } from "@/lib/registry";
 import { preferences } from "@/lib/preferences/store";
 import { consumeTransfer } from "@/lib/transfer/transfer";
+import { ToolErrorBoundary } from "./ToolErrorBoundary";
 
 /**
  * Client wrapper that (1) records the tool in "recently used", (2) consumes any
@@ -41,5 +42,9 @@ export function ToolRunner({ toolId }: { toolId: string }) {
   );
 
   if (!entry) return null;
-  return <Component initialInput={initialInput} />;
+  return (
+    <ToolErrorBoundary key={id}>
+      <Component initialInput={initialInput} />
+    </ToolErrorBoundary>
+  );
 }

@@ -1,13 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ToolDefinition } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { ConverterLayout } from "@/components/tool/ConverterLayout";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
+import { useWorkerTransform } from "@/lib/worker/useWorkerTransform";
 import type { EditorLanguage } from "@/components/tool/editor/cmLanguages";
+
+/** Request shape the optional converter worker receives. */
+export interface BiConverterRequest {
+  dir: "forward" | "backward";
+  input: string;
+}
 
 export interface BiConverterProps {
   definition: ToolDefinition;
@@ -21,6 +28,11 @@ export interface BiConverterProps {
   backward: (text: string) => string;
   example?: string;
   initialInput?: string;
+  /**
+   * Optional dedicated worker; when provided, large inputs are converted off
+   * the main thread. The worker must handle a `BiConverterRequest`.
+   */
+  createWorker?: () => Worker;
 }
 
 /**
@@ -39,6 +51,7 @@ export function BiConverter({
   backward,
   example,
   initialInput,
+  createWorker,
 }: BiConverterProps) {
   const [dir, setDir] = useState<"forward" | "backward">("forward");
   const [input, setInput] = useState(initialInput ?? example ?? "");
@@ -52,17 +65,15 @@ export function BiConverter({
   const inLang = dir === "forward" ? leftLanguage : rightLanguage;
   const outLang = dir === "forward" ? rightLanguage : leftLanguage;
 
-  const { output, error } = useMemo(() => {
-    if (!input.trim()) return { output: "", error: null as string | null };
-    try {
-      return {
-        output: dir === "forward" ? forward(input) : backward(input),
-        error: null,
-      };
-    } catch (e) {
-      return { output: "", error: e instanceof Error ? e.message : "Conversion failed." };
-    }
-  }, [input, dir, forward, backward]);
+  const { result, error } = useWorkerTransform<BiConverterRequest, string>({
+    createWorker,
+    buildRequest: () => ({ dir, input }),
+    compute: (r) =>
+      !r.input.trim() ? "" : r.dir === "forward" ? forward(r.input) : backward(r.input),
+    size: input.length,
+    deps: [input, dir],
+  });
+  const output = result ?? "";
 
   return (
     <div>

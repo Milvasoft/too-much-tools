@@ -64,6 +64,23 @@ Markdown → HTML.
 - Send-To targets are now **strictly typed** (no nonsensical destinations).
 - Markdown editor **Files** and **Preview** panels are collapsible.
 
+### Platform hardening (shipped)
+
+- **Web Workers** via a reusable `useWorkerTransform` hook — SQL Formatter,
+  JSON Diff and the JSON ↔ YAML/XML/CSV converters now offload large inputs
+  (Text Compare already did).
+- **Error boundaries** — route-level (`app/error.tsx`, `global-error.tsx`) and a
+  per-tool boundary so one crashing tool doesn't take down the page.
+- **CI** — GitHub Actions runs lint, type-check, tests, build and audit on PRs.
+- **SEO** — `sitemap.xml`, per-tool OpenGraph images (`next/og`), JSON-LD
+  structured data, and a sitemap reference in `robots.txt`.
+
+### Still open (platform)
+
+- Homepage "Popular" section + category/tag browsing.
+- Component / E2E tests (Playwright).
+- Accessibility audit pass.
+
 ## How to propose changes
 
 Open an issue describing the tool or feature and its `inputType`/`outputType`

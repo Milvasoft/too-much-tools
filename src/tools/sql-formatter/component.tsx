@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
-import { formatSql, SQL_DIALECTS, type SqlDialect } from "./logic";
+import { useWorkerTransform } from "@/lib/worker/useWorkerTransform";
+import { formatSql, SQL_DIALECTS, type SqlDialect, type SqlFormatOptions } from "./logic";
 
 const EXAMPLE =
   "select u.id, u.name, count(o.id) as orders from users u left join orders o on o.user_id=u.id where u.active=1 group by u.id, u.name having count(o.id)>0 order by orders desc;";
@@ -24,17 +25,18 @@ export default function SqlFormatterTool({ initialInput }: ToolComponentProps) {
     if (initialInput !== undefined) setInput(initialInput);
   }, [initialInput]);
 
-  const { output, error } = useMemo(() => {
-    if (!input.trim()) return { output: "", error: null as string | null };
-    try {
-      return {
-        output: formatSql(input, { dialect, keywordCase, tabWidth: 2 }),
-        error: null,
-      };
-    } catch (e) {
-      return { output: "", error: e instanceof Error ? e.message : "Failed." };
-    }
-  }, [input, dialect, keywordCase]);
+  const { result, error } = useWorkerTransform<
+    { sql: string; options: SqlFormatOptions },
+    string
+  >({
+    createWorker: () => new Worker(new URL("./worker.ts", import.meta.url)),
+    buildRequest: () => ({ sql: input, options: { dialect, keywordCase, tabWidth: 2 } }),
+    compute: (r) => (r.sql.trim() ? formatSql(r.sql, r.options) : ""),
+    size: input.length,
+    deps: [input, dialect, keywordCase],
+    threshold: 20_000,
+  });
+  const output = result ?? "";
 
   return (
     <div>

@@ -25,6 +25,7 @@ export default function JsonCsvTool({ initialInput }: ToolComponentProps) {
       backward={csvToJson}
       example={EXAMPLE}
       initialInput={initialInput}
+      createWorker={() => new Worker(new URL("./worker.ts", import.meta.url))}
     />
   );
 }
