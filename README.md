@@ -97,9 +97,9 @@ pushes it on every commit), so you can just run it:
 docker run -p 3000:3000 milvasoft/toomuchtools:latest
 ```
 
-Tags are `latest`, `sha-<commit>`, and semver on release tags — pin to a SHA or
-version instead of `latest` for reproducible deploys. Or build the image
-locally:
+Tags are `latest`, `sha-<commit>`, and the version from `package.json` (e.g.
+`0.1.0` and `0.1`) — pin to a SHA or version instead of `latest` for
+reproducible deploys. Or build the image locally:
 
 ```bash
 docker build -t toomuchtools .
