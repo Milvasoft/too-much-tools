@@ -47,6 +47,30 @@ pnpm build
 pnpm start          # serves the production build on PORT (default 3000)
 ```
 
+## Static export (Cloudflare Pages, Netlify, S3, any CDN)
+
+The app has **no server-side logic** — every tool runs in the browser — so it can
+be shipped as a fully static site with no Node server or Worker at all. This
+avoids serverless size limits (e.g. Cloudflare Workers' 3 MB cap).
+
+```bash
+pnpm build:static     # writes a static site to ./out
+```
+
+This is opt-in (via `STATIC_EXPORT=true`); the default `pnpm build` stays the
+Node standalone server used by Docker. Deploy `out/` to any static host:
+
+```bash
+# Cloudflare Pages
+npx wrangler pages deploy out
+
+# or any static server / CDN — just serve the ./out directory
+```
+
+`out/` contains prerendered HTML for every tool, `sitemap.xml`, and per-tool
+OpenGraph images. On Cloudflare, prefer Pages / static assets over
+`@opennextjs/cloudflare` for this app — there's no server to run.
+
 ## Reverse proxy
 
 Put it behind nginx/Caddy/Traefik like any Next.js app — proxy to port 3000.

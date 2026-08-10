@@ -63,8 +63,45 @@ coverage should be. Browser-only APIs (e.g. `DOMPurify`, `crypto`,
 `Worker`) belong in the component and are exercised in the app, not in the Node
 logic tests.
 
+## End-to-end tests (Playwright)
+
+E2E specs live in `tests/*.spec.ts` and drive a real browser against a locally
+served build. Coverage:
+
+- **App shell:** homepage search, the command palette (`Ctrl`/`⌘ K`), theme
+  toggling, routing.
+- **Every tool has a functional test** that drives its UI and asserts real
+  output (grouped by category in `tools-*.spec.ts`), plus a smoke test that all
+  ~44 pages load without hitting the error boundary or not-found.
+- **Send To** end-to-end: output flows into a compatible tool, and incompatible
+  destinations are not offered.
+
+```bash
+# first time: download the browser
+pnpm exec playwright install chromium
+
+pnpm test:e2e          # headless run (starts the dev server automatically)
+pnpm test:e2e:ui       # interactive UI mode
+```
+
+By default Playwright starts `pnpm dev` and tests `http://localhost:3000`. To
+test an already-running server or a deployed preview instead:
+
+```bash
+PLAYWRIGHT_BASE_URL=https://too-much-tools.pages.dev pnpm test:e2e
+```
+
+Notes for authoring E2E tests:
+
+- The editor is CodeMirror; set its value with the `setEditor` helper in
+  `tests/helpers.ts` (it uses `insertText`, so bracket auto-close doesn't
+  corrupt structured input like JSON).
+- Prefer role/label/placeholder locators over CSS where possible.
+
 ## Before a PR
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```
+
+`pnpm test` runs the fast unit suite; run `pnpm test:e2e` when you touch UI flows.

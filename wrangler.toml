@@ -1,0 +1,10 @@
+name = "too-much-tools"
+compatibility_date = "2026-08-01"
+
+# Serve the static export (`pnpm build:static` → ./out) directly from a Worker
+# using Static Assets. There is no server script, so the 3 MiB Worker size limit
+# does not apply — static files are served from Cloudflare's edge.
+[assets]
+directory = "./out"
+# Multi-page static export: serve /404.html for unknown paths.
+not_found_handling = "404-page"

@@ -78,8 +78,9 @@ Markdown → HTML.
 ### Still open (platform)
 
 - Homepage "Popular" section + category/tag browsing.
-- Component / E2E tests (Playwright).
 - Accessibility audit pass.
+- E2E coverage in CI (Playwright specs exist in `tests/`; a CI job that runs
+  them with a built server could be added).
 
 ## How to propose changes
 

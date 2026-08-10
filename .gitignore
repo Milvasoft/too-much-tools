@@ -40,3 +40,21 @@ yarn.lock
 
 # stray pnpm temp artifacts
 _tmp_*
+
+# cloudflare / wrangler
+.wrangler
+/out
+
+# playwright
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

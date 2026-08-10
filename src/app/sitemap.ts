@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 import { getToolIds } from "@/lib/registry";
 
+// Required so the sitemap is emitted as a static file under `output: export`.
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
