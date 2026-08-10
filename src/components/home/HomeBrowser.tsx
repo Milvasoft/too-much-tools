@@ -1,18 +1,18 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { CATEGORIES } from "@/lib/tool-sdk";
+import { useEffect, useMemo, useState } from "react";
+import { CATEGORIES, getCategory } from "@/lib/tool-sdk";
 import { getAllDefinitions, searchTools } from "@/lib/registry";
 import { useFavorites, useRecents } from "@/lib/preferences/hooks";
+import { cn } from "@/components/ui/cn";
 import { ToolCard } from "./ToolCard";
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+type Filter =
+  | { type: "all" }
+  | { type: "category"; id: string }
+  | { type: "tag"; id: string };
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
       <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-foreground-subtle">
@@ -31,38 +31,130 @@ function Grid({ children }: { children: React.ReactNode }) {
   );
 }
 
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "h-7 rounded-full border px-3 text-xs font-medium transition-colors",
+        active
+          ? "border-accent bg-accent text-accent-foreground"
+          : "border-border bg-surface text-foreground-muted hover:bg-surface-secondary hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function HomeBrowser() {
   const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [filter, setFilter] = useState<Filter>({ type: "all" });
   const allDefs = useMemo(() => getAllDefinitions(), []);
   const { favorites } = useFavorites();
   const { recents } = useRecents();
+
+  // Read an initial filter from the URL (?category= / ?tag=) — lets the tool
+  // page breadcrumb and shared links deep-link into a filtered view.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const c = p.get("category");
+    const t = p.get("tag");
+    if (c) setFilter({ type: "category", id: c });
+    else if (t) setFilter({ type: "tag", id: t });
+  }, []);
+
+  const applyFilter = (next: Filter) => {
+    setFilter(next);
+    const url =
+      next.type === "all"
+        ? "/"
+        : `/?${next.type}=${encodeURIComponent(next.id)}`;
+    window.history.replaceState(null, "", url);
+  };
+
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of allDefs) for (const t of d.tags ?? []) set.add(t);
+    return [...set].sort();
+  }, [allDefs]);
+
+  const byId = useMemo(() => new Map(allDefs.map((d) => [d.id, d])), [allDefs]);
+  const recentDefs = recents.map((id) => byId.get(id)).filter(Boolean);
+  const favoriteDefs = favorites.map((id) => byId.get(id)).filter(Boolean);
 
   const results = useMemo(
     () => (query.trim() ? searchTools(query, allDefs) : []),
     [query, allDefs],
   );
 
-  const byId = useMemo(
-    () => new Map(allDefs.map((d) => [d.id, d])),
-    [allDefs],
-  );
-  const recentDefs = recents.map((id) => byId.get(id)).filter(Boolean);
-  const favoriteDefs = favorites.map((id) => byId.get(id)).filter(Boolean);
+  const filtered = useMemo(() => {
+    if (filter.type === "category")
+      return allDefs.filter((d) => d.category === filter.id);
+    if (filter.type === "tag")
+      return allDefs.filter((d) => d.tags?.includes(filter.id));
+    return [];
+  }, [filter, allDefs]);
+
+  const filterTitle =
+    filter.type === "category"
+      ? (getCategory(filter.id as never)?.name ?? filter.id)
+      : filter.type === "tag"
+        ? `#${filter.id}`
+        : "";
 
   return (
     <div>
-      <div className="mb-8">
-        <div className="relative">
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools…  (or press Ctrl/⌘ K anywhere)"
-            aria-label="Search tools"
-            className="h-11 w-full rounded-lg border border-border bg-surface px-4 text-sm text-foreground outline-none transition-colors placeholder:text-foreground-subtle focus:border-accent"
-          />
+      <div className="mb-5">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search tools…  (or press Ctrl/⌘ K anywhere)"
+          aria-label="Search tools"
+          className="h-11 w-full rounded-lg border border-border bg-surface px-4 text-sm text-foreground outline-none transition-colors placeholder:text-foreground-subtle focus:border-accent"
+        />
+      </div>
+
+      {/* Category / tag filters */}
+      <div className="mb-6 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip active={filter.type === "all"} onClick={() => applyFilter({ type: "all" })}>
+            All
+          </Chip>
+          {CATEGORIES.map((c) => (
+            <Chip
+              key={c.id}
+              active={filter.type === "category" && filter.id === c.id}
+              onClick={() => applyFilter({ type: "category", id: c.id })}
+            >
+              {c.name}
+            </Chip>
+          ))}
         </div>
+        {allTags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[11px] uppercase tracking-wide text-foreground-subtle">
+              Tags
+            </span>
+            {allTags.map((t) => (
+              <Chip
+                key={t}
+                active={filter.type === "tag" && filter.id === t}
+                onClick={() => applyFilter({ type: "tag", id: t })}
+              >
+                {t}
+              </Chip>
+            ))}
+          </div>
+        )}
       </div>
 
       {query.trim() ? (
@@ -74,9 +166,19 @@ export function HomeBrowser() {
               ))}
             </Grid>
           ) : (
-            <p className="text-sm text-foreground-muted">
-              No tools match “{query}”.
-            </p>
+            <p className="text-sm text-foreground-muted">No tools match “{query}”.</p>
+          )}
+        </Section>
+      ) : filter.type !== "all" ? (
+        <Section title={`${filterTitle} · ${filtered.length} tool${filtered.length === 1 ? "" : "s"}`}>
+          {filtered.length ? (
+            <Grid>
+              {filtered.map((d) => (
+                <ToolCard key={d.id} definition={d} />
+              ))}
+            </Grid>
+          ) : (
+            <p className="text-sm text-foreground-muted">No tools here yet.</p>
           )}
         </Section>
       ) : (

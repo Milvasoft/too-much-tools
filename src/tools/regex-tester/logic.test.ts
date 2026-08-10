@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runRegex, translateDotNet } from "./logic";
+import { explainRegex, runRegex, translateDotNet } from "./logic";
 
 describe("runRegex", () => {
   it("returns all global matches with groups", () => {
@@ -40,5 +40,30 @@ describe("runRegex", () => {
     expect(translateDotNet("\\Aabc\\z")).toBe("^abc$");
     const r = runRegex("(?'y'\\d{4})", "", "2026", undefined, "dotnet");
     expect(r.matches[0].namedGroups.y).toBe("2026");
+  });
+});
+
+describe("explainRegex", () => {
+  it("describes anchors, classes and quantifiers", () => {
+    const tokens = explainRegex("^\\d{3}-\\w+$");
+    const map = Object.fromEntries(tokens.map((t) => [t.token, t.description]));
+    expect(map["^"]).toContain("Start");
+    expect(map["\\d"]).toContain("digit");
+    expect(map["{3}"]).toContain("Exactly 3");
+    expect(map["-"]).toContain("Literal");
+    expect(map["\\w"]).toContain("word");
+    expect(map["+"]).toContain("One or more");
+    expect(map["$"]).toContain("End");
+  });
+
+  it("describes groups, sets and named groups", () => {
+    const named = explainRegex("(?<year>[0-9]{4})");
+    expect(named.some((t) => /Named capturing group “year”/.test(t.description))).toBe(true);
+    expect(named.some((t) => /in the set/.test(t.description))).toBe(true);
+  });
+
+  it("marks lazy quantifiers", () => {
+    const tokens = explainRegex("a+?");
+    expect(tokens.find((t) => t.token === "+?")?.description).toContain("lazy");
   });
 });

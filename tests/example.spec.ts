@@ -50,6 +50,11 @@ const TOOLS = [
   "code-formatter",
   "html-markdown",
   "datetime-playground",
+  "image-compressor",
+  "base64-image",
+  "qr-generator",
+  "barcode-generator",
+  "background-remover",
 ];
 
 for (const id of TOOLS) {

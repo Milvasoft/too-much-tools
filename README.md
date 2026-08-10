@@ -69,7 +69,7 @@ pnpm create-tool <id>  # scaffold a new tool
 
 ## 🧰 Tools
 
-44 tools ship today, spanning every category (a representative selection below):
+49 tools ship today, spanning every category (a representative selection below):
 
 | Tool | Category | Runs |
 | --- | --- | --- |
@@ -96,10 +96,13 @@ generators, a Prettier-powered Code Formatter, Fake Data Generator (JSON/CSV/SQL
 CSV Viewer, XML Formatter, Config Validator (Docker/K8s), OpenAPI viewer + C#
 export, SQL → JSON, and more.
 
+…and image tools: Image Compressor, Base64 Image Viewer, QR Code Generator,
+Barcode Generator and a color-key Background Remover — all canvas-based and
+fully local.
+
 The editor is CodeMirror 6 with theme-adaptive syntax highlighting, and the app
-is an installable, offline-capable PWA. Still on the
-[Roadmap](./docs/roadmap.md) — image utilities (compressor, QR, Base64 image)
-and a few advanced .NET tools.
+is an installable, offline-capable PWA. See the [Roadmap](./docs/roadmap.md) for
+what's next.
 
 ## 🏗️ How it works
 

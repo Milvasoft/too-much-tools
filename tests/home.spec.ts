@@ -31,4 +31,25 @@ test.describe("homepage", () => {
     await expect(page).toHaveURL(/\/tools\/base64$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Base64");
   });
+
+  test("category chip filters the list", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "SQL", exact: true }).click();
+    await expect(page.getByRole("link", { name: "SQL Formatter" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Base64 Encode / Decode" }),
+    ).toHaveCount(0);
+  });
+
+  test("tag chip filters the list", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "generator", exact: true }).click();
+    await expect(page.getByRole("link", { name: "ID Generator" })).toBeVisible();
+  });
+
+  test("deep-links to a category via ?category=", async ({ page }) => {
+    await page.goto("/?category=security");
+    await expect(page.getByRole("link", { name: "JWT Decoder" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "SQL Formatter" })).toHaveCount(0);
+  });
 });

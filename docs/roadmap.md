@@ -36,12 +36,14 @@ Fake Data Generator, CSV Viewer, XML Formatter, SQL → JSON, SQL Parameterizer,
 Config Validator (YAML/Docker/K8s), OpenAPI viewer + C# export, Code Formatter
 (Prettier), HTML → Markdown, DateTime Playground.
 
+**Now at 49 tools** — the image batch shipped: Image Compressor, Base64 Image
+Viewer, QR Code Generator, Barcode Generator and a color-key Background Remover,
+on reusable canvas-based image infrastructure (`lib/image`, `ImagePicker`).
+
+A true AI background remover (in-browser ONNX segmentation) is a possible
+follow-up; the current one is a fast, dependency-free color key.
+
 ## Next up
-
-### Images (the last batch, per plan)
-
-Image Compressor, Base64 Image Viewer, QR Generator, Barcode Generator —
-canvas/worker-based, reusable image-tool infrastructure.
 
 ### Deferred (need a .NET runtime or lower priority)
 
@@ -77,10 +79,13 @@ Markdown → HTML.
 
 ### Still open (platform)
 
-- Homepage "Popular" section + category/tag browsing.
+- Homepage "Popular" section (the `popular` flag exists but isn't surfaced yet).
 - Accessibility audit pass.
 - E2E coverage in CI (Playwright specs exist in `tests/`; a CI job that runs
   them with a built server could be added).
+
+Category/tag browsing shipped: the homepage has category + tag filter chips and
+deep-links via `?category=` / `?tag=` (used by the tool-page breadcrumb).
 
 ## How to propose changes
 

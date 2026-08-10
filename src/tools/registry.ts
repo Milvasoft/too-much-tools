@@ -45,6 +45,11 @@ import openapi from "./openapi/definition";
 import htmlMarkdown from "./html-markdown/definition";
 import codeFormatter from "./code-formatter/definition";
 import datetimePlayground from "./datetime-playground/definition";
+import imageCompressor from "./image-compressor/definition";
+import base64Image from "./base64-image/definition";
+import qrGenerator from "./qr-generator/definition";
+import barcodeGenerator from "./barcode-generator/definition";
+import backgroundRemover from "./background-remover/definition";
 
 /**
  * The single source of truth for installed tools.
@@ -101,4 +106,9 @@ export const TOOL_ENTRIES: ToolEntry[] = [
   { definition: htmlMarkdown, load: () => import("./html-markdown/component") },
   { definition: codeFormatter, load: () => import("./code-formatter/component") },
   { definition: datetimePlayground, load: () => import("./datetime-playground/component") },
+  { definition: imageCompressor, load: () => import("./image-compressor/component") },
+  { definition: base64Image, load: () => import("./base64-image/component") },
+  { definition: qrGenerator, load: () => import("./qr-generator/component") },
+  { definition: barcodeGenerator, load: () => import("./barcode-generator/component") },
+  { definition: backgroundRemover, load: () => import("./background-remover/component") },
 ];
