@@ -1,162 +1,133 @@
-<p align="center">
-  <img src="public/tmt.png" alt="Too Much Tools" width="120" height="120" />
-</p>
+# Too Much Tools
 
-<h1 align="center">Too Much Tools</h1>
+A collection of developer utilities that run in the browser. JSON formatting,
+token decoding, regex testing, base conversions, and the rest of the usual
+grab-bag — but the input stays on your machine instead of being posted to some
+random website.
 
-<p align="center">
-  <strong>Developer utilities without the data leak.</strong><br />
-  A privacy-first, local-first collection of developer tools that run in your browser.
-</p>
+That last part is the whole reason this exists. Most online dev tools work by
+sending whatever you paste to a server. Fine for a throwaway string, less fine
+when it's a production token or a customer record. Here the tools are plain
+client-side code, so there's no server to send anything to. Each tool is
+labelled with where it runs (`local`, `server`, or `hybrid`), and today they're
+all local.
 
-<p align="center">
-  <a href="#-quick-start">Quick start</a> ·
-  <a href="#-tools">Tools</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="./CONTRIBUTING.md">Contributing</a> ·
-  <a href="#-self-hosting">Self-hosting</a>
-</p>
+![Too Much Tools screenshot](public/tmt_ss.png)
 
-<p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-black.svg" />
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-black.svg" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6.svg" />
-  <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-1f6feb.svg" />
-</p>
-
----
-
-Developers paste sensitive company data into random websites every day just to
-format some JSON or decode a token. **Too Much Tools** fixes that: the tools run
-**locally in your browser** by default, so your data never leaves your device —
-and that guarantee is enforced by architecture, labelled on every tool, not just
-promised in a policy.
-
-## ✨ Highlights
-
-- **🔒 Local by default.** Tool input never touches a backend, third-party API,
-  analytics, log, or URL. Every tool shows its execution mode (`local` /
-  `server` / `hybrid`).
-- **🧩 Modular tool system.** Each tool is a self-contained folder (definition,
-  pure logic, tests, component). Adding one is a single registry entry — or
-  `pnpm create-tool`.
-- **⚡ Code-split.** Opening one tool doesn't download any other tool's
-  JavaScript. Tool pages are statically generated for fast loads and SEO.
-- **🔗 Send To.** Pipe one tool's output straight into a compatible tool —
-  computed from the type system, with the payload kept in memory (never the URL).
-- **⌘ Command palette.** `Ctrl` / `⌘ K` for instant, keyboard-only navigation.
-- **🌗 Dark / light / system themes** via centralized design tokens. One accent
-  color, no gradients, no clutter.
-- **🐳 Self-hostable.** `docker run -p 3000:3000 toomuchtools`. No external SaaS.
-
-## 🚀 Quick start
+## Quick start
 
 ```bash
-corepack enable        # makes pnpm available
+corepack enable
 pnpm install
-pnpm dev               # http://localhost:3000
+pnpm dev            # http://localhost:3000
 ```
 
-Useful scripts:
+Other scripts:
 
 ```bash
-pnpm build             # production build (Next.js standalone)
-pnpm test              # unit tests (Vitest)
-pnpm typecheck         # tsc --noEmit
-pnpm lint              # ESLint
-pnpm create-tool <id>  # scaffold a new tool
+pnpm build          # production build (Next.js standalone)
+pnpm test           # unit tests (Vitest)
+pnpm typecheck      # tsc --noEmit
+pnpm lint           # ESLint
+pnpm create-tool <id>
 ```
 
-## 🧰 Tools
+## What's in it
 
-49 tools ship today, spanning every category (a representative selection below):
+55 tools at the moment. A rough map of the categories:
 
-| Tool | Category | Runs |
-| --- | --- | --- |
-| JSON Viewer & Beautifier (formatted + tree, search) | JSON | Local |
-| JSON Diff | JSON | Local |
-| JSON Schema (generate + validate) | JSON | Local |
-| JSONPath Tester | JSON | Local |
-| JSON ↔ YAML / XML / CSV | JSON | Local |
-| C# ↔ JSON | .NET | Local |
-| C# ↔ TypeScript | .NET | Local |
-| appsettings.json ↔ Environment Variables | .NET | Local |
-| Connection String Parser | .NET | Local |
-| Escape / Unescape (C#, JSON, regex, URL, HTML) | .NET | Local |
-| SQL Formatter | SQL | Local |
-| Base64 · URL Encode/Decode · URL Parser · Query String | Encoding / Web | Local |
-| JWT Decoder · Hash & HMAC · ID Generator (GUID/UUID v7/ULID) | Security | Local |
-| Regex Tester · Cron Viewer (+ Quartz/Hangfire) · Unicode Inspector | Dev Utilities | Local |
-| Timestamp & Time Zone Converter | Date & Time | Local |
-| HTTP Status & MIME Lookup | Web | Local |
-| Text Compare · Case Converter · String Length · Markdown Viewer | Text | Local |
+| Category | Tools |
+| --- | --- |
+| JSON | Viewer/beautifier, diff, schema generate + validate, JSONPath, JSON ↔ YAML / XML / CSV |
+| .NET | C# ↔ JSON, C# ↔ TypeScript, appsettings ↔ env vars, connection string parser, escape/unescape |
+| Encoding | Base64, URL encode/decode, binary ↔ text |
+| Security | JWT decoder, hash & HMAC, ID generator (GUID/UUIDv7/ULID), password/key/AES/RSA |
+| Dev utilities | Regex tester, cron viewer, unicode inspector, number base, data size, ASCII table |
+| SQL | Formatter, SQL → JSON, parameterizer |
+| Date & time | Timestamp and time-zone converter |
+| Data | CSV viewer, XML formatter (with a collapsible tree view), fake data, config validator |
+| Web | URL parser, query string, HTTP status & MIME lookup |
+| Text | Compare, case converter, string length, markdown editor |
+| Images | Compressor, base64 viewer, QR code, barcode, background remover |
 
-…plus C# ↔ TypeScript, JSON Schema, JSONPath, Password/Key · AES · RSA
-generators, a Prettier-powered Code Formatter, Fake Data Generator (JSON/CSV/SQL),
-CSV Viewer, XML Formatter, Config Validator (Docker/K8s), OpenAPI viewer + C#
-export, SQL → JSON, and more.
+The editor is CodeMirror 6. There's a command palette on `Ctrl`/`⌘ K`, dark and
+light themes, and the whole thing installs as an offline PWA. A couple of extras
+worth mentioning:
 
-…and image tools: Image Compressor, Base64 Image Viewer, QR Code Generator,
-Barcode Generator and a color-key Background Remover — all canvas-based and
-fully local.
+Send To lets you pipe one tool's output into another compatible tool. The
+compatible targets come from the type system, and the payload is handed over in
+memory rather than through the URL.
 
-The editor is CodeMirror 6 with theme-adaptive syntax highlighting, and the app
-is an installable, offline-capable PWA. See the [Roadmap](./docs/roadmap.md) for
-what's next.
+Smart Paste looks at whatever you paste — in its own tool, the homepage search,
+or the command palette — and guesses the format (JWT, JSON, SQL, XML, URL, and
+so on) with plain heuristics, no model involved, then points you at the right
+tool.
 
-## 🏗️ How it works
+## How it's built
 
-A single Next.js (App Router) app with strict internal modules — a **tool SDK**,
-a **registry**, and self-contained **tool folders**. Everything the portal shows
-(pages, search, categories, Send-To targets) is derived from the registry; there
-are no giant `if (tool === …)` switches.
+One Next.js app (App Router). Each tool lives in its own folder and the registry
+is the single list of what's installed:
 
 ```
 src/tools/<id>/{definition,logic,logic.test,component}.ts
-        └── registered in src/tools/registry.ts (definition + lazy load thunk)
-                └── lib/registry, command palette, homepage, Send-To
+        registered in src/tools/registry.ts
+        drives lib/registry, the command palette, the homepage, and Send To
 ```
 
-Full details in [docs/architecture.md](./docs/architecture.md).
+Everything the site shows is derived from that registry, so there are no
+`if (tool === ...)` chains anywhere. Adding a tool is one registry entry, or run
+`pnpm create-tool`. Tools are loaded lazily, so opening one doesn't pull in the
+code for the others. The details are in [docs/architecture.md](./docs/architecture.md).
 
-## 🔒 Privacy
+## Privacy
 
-- Local tools never send input to any server, third party, analytics, or log.
-- Sensitive content is never placed in URLs.
-- The only things stored in your browser are **preferences** (favorites, recent
-  tool IDs, theme, editor settings) — never tool input or output.
+Local tools don't send input to a server, a third party, an analytics endpoint,
+or a log, and nothing sensitive goes into the URL. The only things kept in the
+browser are preferences — favourites, recent tools, theme, editor settings —
+never the input or output of a tool. More in
+[docs/privacy-and-security.md](./docs/privacy-and-security.md).
 
-See [docs/privacy-and-security.md](./docs/privacy-and-security.md).
+## Running it yourself
 
-## 🐳 Self-hosting
+A pre-built image is on Docker Hub at
+[`milvasoft/toomuchtools`](https://hub.docker.com/r/milvasoft/toomuchtools) (CI
+pushes it on every commit), so you can just run it:
+
+```bash
+docker run -p 3000:3000 milvasoft/toomuchtools:latest
+```
+
+Tags are `latest`, `sha-<commit>`, and semver on release tags — pin to a SHA or
+version instead of `latest` for reproducible deploys. Or build the image
+locally:
 
 ```bash
 docker build -t toomuchtools .
 docker run -p 3000:3000 toomuchtools
 ```
 
-Uses Next.js standalone output and needs no external services, so you can run the
-whole thing inside your own infrastructure. See
+It uses Next.js standalone output and talks to no external services, so it runs
+fine inside your own network. There's also a static export (`pnpm build:static`)
+if you'd rather serve it from a CDN with no Node process at all. See
 [docs/self-hosting.md](./docs/self-hosting.md).
 
-## 🤝 Contributing
+## Contributing
 
-New tools are welcome and easy to add:
+New tools are welcome. Scaffold one with:
 
 ```bash
 pnpm create-tool my-tool "My Tool" text
 ```
 
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) for the short version and
-[docs/creating-a-tool.md](./docs/creating-a-tool.md) for the full guide. The
-whole [docs/](./docs/README.md) folder covers architecture, the tool SDK, Send-To,
-the design system, testing, and more.
+[CONTRIBUTING.md](./CONTRIBUTING.md) has the short version;
+[docs/creating-a-tool.md](./docs/creating-a-tool.md) is the full walkthrough. The
+[docs/](./docs/README.md) folder also covers the tool SDK, Send To, the design
+system, and testing.
 
-## 🧱 Tech stack
+## Stack
 
-Next.js (App Router) · TypeScript · React · Tailwind CSS v4 · Vitest · pnpm.
-Dependencies are kept deliberately small.
+Next.js, TypeScript, React, Tailwind CSS v4, Vitest, pnpm.
 
-## 📄 License
+## License
 
 [MIT](./LICENSE).

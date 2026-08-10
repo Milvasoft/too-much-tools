@@ -52,4 +52,10 @@ test.describe("homepage", () => {
     await expect(page.getByRole("link", { name: "JWT Decoder" })).toBeVisible();
     await expect(page.getByRole("link", { name: "SQL Formatter" })).toHaveCount(0);
   });
+
+  test("search detects pasted content", async ({ page }) => {
+    await page.goto("/");
+    await page.getByPlaceholder(/Search tools/i).fill('{"name":"John"}');
+    await expect(page.getByText("Detected: JSON")).toBeVisible();
+  });
 });

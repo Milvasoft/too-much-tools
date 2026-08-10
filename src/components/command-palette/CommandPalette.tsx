@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getAllDefinitions, searchTools } from "@/lib/registry";
+import { getAllDefinitions, getDefinition, searchTools } from "@/lib/registry";
+import { stageTransfer } from "@/lib/transfer/transfer";
+import { detectContent } from "@/tools/smart-paste/logic";
 import { cn } from "@/components/ui/cn";
 import { ACTION_COMMANDS, toolToCommand, type Command } from "./commands";
 
@@ -22,14 +24,39 @@ export function CommandPalette({
   const allDefs = useMemo(() => getAllDefinitions(), []);
 
   const commands = useMemo<Command[]>(() => {
+    const q = query.trim();
+
+    // Smart paste: if the query looks like pasted content (JWT, JSON, SQL…),
+    // offer to open it in the matching tool, seeded with the value.
+    const smartCmds: Command[] =
+      q.length >= 8
+        ? (detectContent(q)[0]?.toolIds ?? []).slice(0, 3).flatMap((toolId) => {
+            const def = getDefinition(toolId);
+            const det = detectContent(q)[0];
+            return def
+              ? [
+                  {
+                    kind: "smart" as const,
+                    id: `smart-${toolId}`,
+                    title: `Open in ${def.name}`,
+                    subtitle: `Detected: ${det.label}`,
+                    keywords: [],
+                    toolId,
+                    value: q,
+                  },
+                ]
+              : [];
+          })
+        : [];
+
     const toolCmds = searchTools(query, allDefs).map((r) => toolToCommand(r.definition));
-    const q = query.trim().toLowerCase();
-    const actionCmds = q
+    const ql = q.toLowerCase();
+    const actionCmds = ql
       ? ACTION_COMMANDS.filter((c) =>
-          [c.title, ...c.keywords].some((t) => t.toLowerCase().includes(q)),
+          [c.title, ...c.keywords].some((t) => t.toLowerCase().includes(ql)),
         )
       : [];
-    return [...toolCmds, ...actionCmds];
+    return [...smartCmds, ...toolCmds, ...actionCmds];
   }, [query, allDefs]);
 
   // Reset on open/close.
@@ -45,8 +72,14 @@ export function CommandPalette({
 
   const run = (cmd: Command) => {
     onClose();
-    if (cmd.kind === "tool") router.push(`/tools/${cmd.id}`);
-    else cmd.run();
+    if (cmd.kind === "tool") {
+      router.push(`/tools/${cmd.id}`);
+    } else if (cmd.kind === "smart") {
+      stageTransfer({ toolId: cmd.toolId, value: cmd.value });
+      router.push(`/tools/${cmd.toolId}`);
+    } else {
+      cmd.run();
+    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -130,7 +163,7 @@ export function CommandPalette({
                       : "bg-accent-muted text-accent",
                   )}
                 >
-                  {cmd.kind === "tool" ? "⌘" : "▸"}
+                  {cmd.kind === "tool" ? "⌘" : cmd.kind === "smart" ? "⇥" : "▸"}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-foreground">

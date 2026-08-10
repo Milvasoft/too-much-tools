@@ -50,6 +50,12 @@ import base64Image from "./base64-image/definition";
 import qrGenerator from "./qr-generator/definition";
 import barcodeGenerator from "./barcode-generator/definition";
 import backgroundRemover from "./background-remover/definition";
+import smartPaste from "./smart-paste/definition";
+import jsonString from "./json-string/definition";
+import dataSize from "./data-size/definition";
+import binaryText from "./binary-text/definition";
+import numberBase from "./number-base/definition";
+import asciiTable from "./ascii-table/definition";
 
 /**
  * The single source of truth for installed tools.
@@ -111,4 +117,10 @@ export const TOOL_ENTRIES: ToolEntry[] = [
   { definition: qrGenerator, load: () => import("./qr-generator/component") },
   { definition: barcodeGenerator, load: () => import("./barcode-generator/component") },
   { definition: backgroundRemover, load: () => import("./background-remover/component") },
+  { definition: smartPaste, load: () => import("./smart-paste/component") },
+  { definition: jsonString, load: () => import("./json-string/component") },
+  { definition: dataSize, load: () => import("./data-size/component") },
+  { definition: binaryText, load: () => import("./binary-text/component") },
+  { definition: numberBase, load: () => import("./number-base/component") },
+  { definition: asciiTable, load: () => import("./ascii-table/component") },
 ];

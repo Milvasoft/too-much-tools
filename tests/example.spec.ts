@@ -55,6 +55,8 @@ const TOOLS = [
   "qr-generator",
   "barcode-generator",
   "background-remover",
+  "smart-paste",
+  "json-string",
 ];
 
 for (const id of TOOLS) {

@@ -15,6 +15,16 @@ export type Command =
       subtitle: string;
       keywords: string[];
       run: () => void;
+    }
+  | {
+      // "Smart paste": detected content routed to a tool, seeded with the value.
+      kind: "smart";
+      id: string;
+      title: string;
+      subtitle: string;
+      keywords: string[];
+      toolId: string;
+      value: string;
     };
 
 export function toolToCommand(def: ToolDefinition): Command {

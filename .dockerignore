@@ -1,11 +1,21 @@
 node_modules
 .next
+out
 .git
 .gitignore
+.github
 Dockerfile
 .dockerignore
 npm-debug.log
-README.md
 coverage
 .env*
 *.tsbuildinfo
+
+# tests / e2e / artifacts (not needed to build the image)
+tests
+playwright.config.ts
+playwright-report
+test-results
+blob-report
+.wrangler
+docs

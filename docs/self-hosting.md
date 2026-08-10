@@ -7,12 +7,48 @@ backend service.
 
 ## Docker (recommended)
 
+A pre-built image is published to Docker Hub at
+[`milvasoft/toomuchtools`](https://hub.docker.com/r/milvasoft/toomuchtools) — CI
+builds and pushes it on every commit to the default branch, so you don't have to
+build anything yourself:
+
+```bash
+docker run -p 3000:3000 milvasoft/toomuchtools:latest
+```
+
+Available tags:
+
+- `latest` — the newest commit on the default branch.
+- `sha-<short>` — a specific commit, e.g. `milvasoft/toomuchtools:sha-1a2b3c4`.
+- `1.2.3` / `1.2` — semver, published when a `v*` git tag is pushed.
+
+For reproducible deploys, pin to a SHA or semver tag rather than `latest`:
+
+```bash
+docker run -p 3000:3000 milvasoft/toomuchtools:sha-1a2b3c4
+```
+
+Prefer to build it yourself instead:
+
 ```bash
 docker build -t toomuchtools .
 docker run -p 3000:3000 toomuchtools
 ```
 
 Then open <http://localhost:3000>.
+
+### CI image publishing
+
+`.github/workflows/docker.yml` builds the image and pushes it to Docker Hub as
+`milvasoft/toomuchtools` on every push to `main`/`master` (tags: `latest`, the
+short commit SHA, and semver on `v*` tags). It needs two repository secrets:
+
+| Secret               | Value                          |
+| -------------------- | ------------------------------ |
+| `DOCKERHUB_USERNAME` | your Docker Hub username       |
+| `DOCKERHUB_TOKEN`    | a Docker Hub access token      |
+
+Add them under **Settings → Secrets and variables → Actions**.
 
 The [`Dockerfile`](../Dockerfile) is a multi-stage build:
 

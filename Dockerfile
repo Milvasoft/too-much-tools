@@ -1,24 +1,27 @@
 # syntax=docker/dockerfile:1
 
 # --- Dependencies -----------------------------------------------------------
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /app
+# Pin pnpm via the packageManager field; avoid corepack's "fetch latest" path.
+ENV COREPACK_DEFAULT_TO_LATEST=0
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN corepack prepare pnpm@9.12.0 --activate && pnpm install --frozen-lockfile
 
 # --- Build ------------------------------------------------------------------
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
+ENV COREPACK_DEFAULT_TO_LATEST=0
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
 # --- Runtime ----------------------------------------------------------------
 # Uses Next.js standalone output — no external services required.
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

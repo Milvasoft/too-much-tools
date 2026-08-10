@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CATEGORIES, getCategory } from "@/lib/tool-sdk";
-import { getAllDefinitions, searchTools } from "@/lib/registry";
+import { getAllDefinitions, getDefinition, searchTools } from "@/lib/registry";
 import { useFavorites, useRecents } from "@/lib/preferences/hooks";
+import { stageTransfer } from "@/lib/transfer/transfer";
+import { detectContent } from "@/tools/smart-paste/logic";
 import { cn } from "@/components/ui/cn";
 import { ToolCard } from "./ToolCard";
 
@@ -58,6 +61,7 @@ function Chip({
 export function HomeBrowser() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>({ type: "all" });
+  const router = useRouter();
   const allDefs = useMemo(() => getAllDefinitions(), []);
   const { favorites } = useFavorites();
   const { recents } = useRecents();
@@ -95,6 +99,16 @@ export function HomeBrowser() {
     () => (query.trim() ? searchTools(query, allDefs) : []),
     [query, allDefs],
   );
+
+  // Smart paste: if the search text looks like pasted content, offer to open it.
+  const smart = useMemo(
+    () => (query.trim().length >= 8 ? detectContent(query) : []),
+    [query],
+  );
+  const openIn = (toolId: string) => {
+    stageTransfer({ toolId, value: query });
+    router.push(`/tools/${toolId}`);
+  };
 
   const filtered = useMemo(() => {
     if (filter.type === "category")
@@ -156,6 +170,28 @@ export function HomeBrowser() {
           </div>
         )}
       </div>
+
+      {query.trim() && smart.length > 0 && (
+        <div className="mb-6 rounded-lg border border-accent bg-accent-muted p-3">
+          <div className="mb-2 text-sm font-semibold text-foreground">
+            Detected: {smart[0].label}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {smart[0].toolIds.slice(0, 6).map((id) => {
+              const def = getDefinition(id);
+              return def ? (
+                <button
+                  key={id}
+                  onClick={() => openIn(id)}
+                  className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent"
+                >
+                  {def.name} →
+                </button>
+              ) : null;
+            })}
+          </div>
+        </div>
+      )}
 
       {query.trim() ? (
         <Section title={`${results.length} result${results.length === 1 ? "" : "s"}`}>

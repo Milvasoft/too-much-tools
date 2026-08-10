@@ -30,4 +30,13 @@ test.describe("command palette", () => {
     await page.getByPlaceholder("Search tools and actions…").fill("dark");
     await expect(page.getByText("Switch to Dark Mode")).toBeVisible();
   });
+
+  test("smart paste: pasting JSON offers to open it", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.getByPlaceholder("Search tools and actions…").fill('{"name":"John"}');
+    await expect(page.getByText("Detected: JSON").first()).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/tools\//);
+  });
 });

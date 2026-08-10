@@ -43,6 +43,10 @@ on reusable canvas-based image infrastructure (`lib/image`, `ImagePicker`).
 A true AI background remover (in-browser ONNX segmentation) is a possible
 follow-up; the current one is a fast, dependency-free color key.
 
+**Smart Paste** (50th tool) detects pasted content (JWT, JSON, SQL, XML, URL,
+CSV, cron, timestamp, UUID, connection string, data-URI image…) with pure
+heuristics — no AI — and routes it to the matching tool via the transfer buffer.
+
 ## Next up
 
 ### Deferred (need a .NET runtime or lower priority)

@@ -7,44 +7,59 @@ import { ToolEditor } from "@/components/tool/ToolEditor";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
-import { formatXml, minifyXml } from "./logic";
+import { formatXml, minifyXml, parseXmlTree, type XmlNode } from "./logic";
+import { XmlTree } from "./XmlTree";
 
 const EXAMPLE =
   '<note id="1"><to>Ada</to><from>Grace</from><body>Hello there</body></note>';
 
+type View = "format" | "minify" | "tree";
+
 export default function XmlFormatterTool({ initialInput }: ToolComponentProps) {
   const [input, setInput] = useState(initialInput ?? EXAMPLE);
-  const [mode, setMode] = useState<"format" | "minify">("format");
+  const [view, setView] = useState<View>("format");
   const definition = getDefinition("xml-formatter")!;
 
   useEffect(() => {
     if (initialInput !== undefined) setInput(initialInput);
   }, [initialInput]);
 
-  const { output, error } = useMemo(() => {
-    if (!input.trim()) return { output: "", error: null as string | null };
+  const { output, tree, error } = useMemo(() => {
+    if (!input.trim())
+      return { output: "", tree: [] as XmlNode[], error: null as string | null };
     try {
-      return { output: mode === "format" ? formatXml(input) : minifyXml(input), error: null };
+      if (view === "tree") {
+        return { output: "", tree: parseXmlTree(input), error: null };
+      }
+      return {
+        output: view === "format" ? formatXml(input) : minifyXml(input),
+        tree: [] as XmlNode[],
+        error: null,
+      };
     } catch (e) {
-      return { output: "", error: e instanceof Error ? e.message : "Invalid XML" };
+      return {
+        output: "",
+        tree: [] as XmlNode[],
+        error: e instanceof Error ? e.message : "Invalid XML",
+      };
     }
-  }, [input, mode]);
+  }, [input, view]);
 
   return (
     <div>
       <div className="mb-3 flex items-center gap-3">
         <div className="inline-flex overflow-hidden rounded-md border border-border">
-          {(["format", "minify"] as const).map((m) => (
+          {(["format", "minify", "tree"] as View[]).map((v) => (
             <button
-              key={m}
-              onClick={() => setMode(m)}
+              key={v}
+              onClick={() => setView(v)}
               className={`h-8 px-3 text-sm font-medium capitalize transition-colors ${
-                mode === m
+                view === v
                   ? "bg-accent text-accent-foreground"
                   : "bg-surface text-foreground-muted hover:bg-surface-secondary"
               }`}
             >
-              {m}
+              {v}
             </button>
           ))}
         </div>
@@ -63,20 +78,40 @@ export default function XmlFormatterTool({ initialInput }: ToolComponentProps) {
           minRows={20}
           footer={error ? <span className="text-danger">{error}</span> : undefined}
         />
-        <ToolEditor
-          label="Output"
-          value={error ? "" : output}
-          readOnly
-          language="xml"
-          lineNumbers
-          minRows={20}
-          actions={
-            <>
-              <CopyButton size="sm" variant="ghost" value={output} />
-              <SendToMenu source={definition} value={output} />
-            </>
-          }
-        />
+
+        {view === "tree" ? (
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="flex h-9 shrink-0 items-center border-b border-border bg-surface-secondary px-3">
+              <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                Tree
+              </span>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-2">
+              {error ? (
+                <p className="px-2 py-1 text-sm text-danger">{error}</p>
+              ) : tree.length === 0 ? (
+                <p className="px-2 py-1 text-sm text-foreground-muted">No elements.</p>
+              ) : (
+                <XmlTree nodes={tree} />
+              )}
+            </div>
+          </div>
+        ) : (
+          <ToolEditor
+            label="Output"
+            value={error ? "" : output}
+            readOnly
+            language="xml"
+            lineNumbers
+            minRows={20}
+            actions={
+              <>
+                <CopyButton size="sm" variant="ghost" value={output} />
+                <SendToMenu source={definition} value={output} />
+              </>
+            }
+          />
+        )}
       </div>
     </div>
   );
