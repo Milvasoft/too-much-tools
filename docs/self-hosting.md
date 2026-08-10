@@ -18,16 +18,14 @@ docker run -p 3000:3000 milvasoft/toomuchtools:latest
 
 Available tags:
 
-- `latest` — the newest commit on the default branch.
-- `sha-<short>` — a specific commit, e.g. `milvasoft/toomuchtools:sha-1a2b3c4`.
+- `latest` — the newest build from the default branch.
 - `0.1.0` / `0.1` — the `version` field from `package.json`, published on each
-  default-branch push. Bump the version in `package.json` to cut a new release
-  tag.
+  default-branch push. Bump the version in `package.json` to cut a new release.
 
-For reproducible deploys, pin to a SHA or version tag rather than `latest`:
+For reproducible deploys, pin to a version tag rather than `latest`:
 
 ```bash
-docker run -p 3000:3000 milvasoft/toomuchtools:sha-1a2b3c4
+docker run -p 3000:3000 milvasoft/toomuchtools:0.1.0
 ```
 
 Prefer to build it yourself instead:
@@ -44,7 +42,7 @@ Then open <http://localhost:3000>.
 `.github/workflows/docker.yml` builds the image and pushes it to Docker Hub as
 `milvasoft/toomuchtools` on every push to `main`/`master`. The version tags come
 from the `version` field in `package.json` (full `x.y.z` plus `x.y`), alongside
-`latest` and the short commit SHA. It needs two repository secrets:
+`latest`. It needs two repository secrets:
 
 | Secret               | Value                          |
 | -------------------- | ------------------------------ |

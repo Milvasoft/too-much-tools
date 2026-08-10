@@ -43,7 +43,6 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=${{ steps.pkg.outputs.version }},enable={{is_default_branch}}
             type=raw,value=${{ steps.pkg.outputs.minor }},enable={{is_default_branch}}
-            type=sha,format=short
 
       - name: Build and push
         uses: docker/build-push-action@v6
