@@ -1,0 +1,146 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { ToolDefinition } from "@/lib/tool-sdk";
+import { ToolEditor } from "@/components/tool/ToolEditor";
+import { ConverterLayout } from "@/components/tool/ConverterLayout";
+import { Button } from "@/components/ui/Button";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { SendToMenu } from "@/components/tool/SendToMenu";
+import type { EditorLanguage } from "@/components/tool/editor/cmLanguages";
+
+export interface BiConverterProps {
+  definition: ToolDefinition;
+  leftLabel: string;
+  rightLabel: string;
+  leftLanguage?: EditorLanguage;
+  rightLanguage?: EditorLanguage;
+  /** left → right */
+  forward: (text: string) => string;
+  /** right → left */
+  backward: (text: string) => string;
+  example?: string;
+  initialInput?: string;
+}
+
+/**
+ * Generic two-way converter UI shared by JSON↔YAML/XML/CSV and similar tools.
+ * Handles direction toggle, live conversion with error capture, swap, copy and
+ * Send-To — so each converter tool only supplies its pure forward/backward
+ * functions and labels.
+ */
+export function BiConverter({
+  definition,
+  leftLabel,
+  rightLabel,
+  leftLanguage,
+  rightLanguage,
+  forward,
+  backward,
+  example,
+  initialInput,
+}: BiConverterProps) {
+  const [dir, setDir] = useState<"forward" | "backward">("forward");
+  const [input, setInput] = useState(initialInput ?? example ?? "");
+
+  useEffect(() => {
+    if (initialInput !== undefined) setInput(initialInput);
+  }, [initialInput]);
+
+  const inLabel = dir === "forward" ? leftLabel : rightLabel;
+  const outLabel = dir === "forward" ? rightLabel : leftLabel;
+  const inLang = dir === "forward" ? leftLanguage : rightLanguage;
+  const outLang = dir === "forward" ? rightLanguage : leftLanguage;
+
+  const { output, error } = useMemo(() => {
+    if (!input.trim()) return { output: "", error: null as string | null };
+    try {
+      return {
+        output: dir === "forward" ? forward(input) : backward(input),
+        error: null,
+      };
+    } catch (e) {
+      return { output: "", error: e instanceof Error ? e.message : "Conversion failed." };
+    }
+  }, [input, dir, forward, backward]);
+
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <div className="inline-flex overflow-hidden rounded-md border border-border">
+          <button
+            onClick={() => setDir("forward")}
+            className={`h-8 px-3 text-sm font-medium transition-colors ${
+              dir === "forward"
+                ? "bg-accent text-accent-foreground"
+                : "bg-surface text-foreground-muted hover:bg-surface-secondary"
+            }`}
+          >
+            {leftLabel} → {rightLabel}
+          </button>
+          <button
+            onClick={() => setDir("backward")}
+            className={`h-8 px-3 text-sm font-medium transition-colors ${
+              dir === "backward"
+                ? "bg-accent text-accent-foreground"
+                : "bg-surface text-foreground-muted hover:bg-surface-secondary"
+            }`}
+          >
+            {rightLabel} → {leftLabel}
+          </button>
+        </div>
+        {example && (
+          <Button size="sm" variant="ghost" onClick={() => setInput(example)}>
+            Example
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" onClick={() => setInput("")}>
+          Clear
+        </Button>
+      </div>
+
+      <ConverterLayout
+        input={
+          <ToolEditor
+            label={inLabel}
+            value={input}
+            onChange={setInput}
+            language={inLang}
+            lineNumbers
+            minRows={18}
+            footer={error ? <span className="text-danger">{error}</span> : undefined}
+          />
+        }
+        center={
+          <button
+            onClick={() => {
+              setDir((d) => (d === "forward" ? "backward" : "forward"));
+              setInput(output || input);
+            }}
+            className="my-2 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground-muted transition-colors hover:bg-surface-secondary"
+            title="Swap direction"
+            aria-label="Swap direction"
+          >
+            ⇄
+          </button>
+        }
+        output={
+          <ToolEditor
+            label={outLabel}
+            value={error ? "" : output}
+            readOnly
+            language={outLang}
+            lineNumbers
+            minRows={18}
+            actions={
+              <>
+                <CopyButton size="sm" variant="ghost" value={output} />
+                <SendToMenu source={definition} value={output} />
+              </>
+            }
+          />
+        }
+      />
+    </div>
+  );
+}
