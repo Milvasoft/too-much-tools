@@ -25,7 +25,8 @@ full reference:
 
 ```
 src/
-  app/                      # Next.js App Router (layout, home, /tools/[toolId])
+  app/                      # App Router: home, /tools/[toolId], /tools/category/[id],
+                            # robots.ts, sitemap.ts
   components/
     command-palette/        # Ctrl/⌘K palette (tools + actions)
     home/                   # homepage browser, tool cards
@@ -34,8 +35,9 @@ src/
     tool/                   # ToolHeader, ToolEditor, SendToMenu, ConverterLayout…
     ui/                     # Button, CopyButton, ExecutionBadge, FavoriteButton…
   lib/
-    tool-sdk/               # ToolDefinition, ToolDataType, categories, defineTool
+    tool-sdk/               # ToolDefinition, ToolContent, categories, defineTool
     registry/               # registry access, search, Send-To compatibility
+    content/                # server-only page copy, structured data, JSON-LD
     preferences/            # local-only preference store + hooks
     transfer/               # in-memory Send-To payload buffer
     worker/                 # Web Worker client/handler helpers
@@ -46,6 +48,7 @@ src/
       logic.ts              # pure transformation logic
       logic.test.ts         # unit tests for the logic
       component.tsx         # React UI (Client Component)
+      content.ts            # server-rendered page copy (intro, steps, FAQ)
       worker.ts             # optional: offload heavy logic to a Web Worker
 ```
 
@@ -67,15 +70,15 @@ can be extracted into real packages later without touching tool code.
 import { defineTool } from "@/lib/tool-sdk";
 
 export default defineTool({
-  id: "base64",                 // URL-safe id; also the route /tools/base64
+  id: "base64", // URL-safe id; also the route /tools/base64
   name: "Base64 Encode / Decode",
   description: "One sentence, no marketing.",
   category: "encoding",
   keywords: ["base64", "b64", "encode", "decode"],
-  execution: "local",           // "local" | "server" | "hybrid"
-  inputType: "text",            // what a Send-To may hand this tool
-  outputType: "base64",         // what this tool emits
-  popular: true,                // optional
+  execution: "local", // "local" | "server" | "hybrid"
+  inputType: "text", // what a Send-To may hand this tool
+  outputType: "base64", // what this tool emits
+  popular: true, // optional
 });
 ```
 
@@ -107,7 +110,19 @@ Reuse the shared building blocks: `ToolEditor`, `ConverterLayout`, `Button`,
 `CopyButton`, `SendToMenu`. Reference theme tokens (`text-foreground`,
 `bg-surface`, `border-border`, `text-accent`), never hardcoded hex colors.
 
-### 5. Register it
+### 5. `content.ts`, the page copy
+
+The component is loaded with `ssr: false`, so it renders nothing into the
+initial HTML. `content.ts` is the server-rendered half of the page: a title and
+meta description, an intro, how-to steps, optional notes, 3-5 answered
+questions and a few related tool ids. Write it from what `logic.ts` actually
+does, then run `pnpm generate:content`.
+
+`src/lib/content/content.test.ts` enforces the mechanics (lengths, counts, valid
+`related` ids, nothing duplicated across tools). See
+[Creating a Tool](./docs/creating-a-tool.md) for the full shape.
+
+### 6. Register it
 
 Add one entry to `src/tools/registry.ts`:
 
@@ -174,6 +189,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm build
 - [ ] `logic.ts` pure and framework-free
 - [ ] `logic.test.ts` covering edge cases
 - [ ] `component.tsx` using shared components and theme tokens
+- [ ] `content.ts` written from the real behaviour, then `pnpm generate:content`
 - [ ] Registered in `src/tools/registry.ts`
 - [ ] No input sent anywhere, logged, or placed in a URL
 - [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` all pass

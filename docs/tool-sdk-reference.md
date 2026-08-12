@@ -8,17 +8,17 @@ whole SDK (and every tool's `definition.ts`) is cheap to load eagerly.
 
 ```ts
 interface ToolDefinition {
-  id: string;                 // URL-safe, stable. Also the route: /tools/<id>
+  id: string; // URL-safe, stable. Also the route: /tools/<id>
   name: string;
-  description: string;        // one sentence, no marketing (drives SEO + header)
-  category: ToolCategoryId;   // single primary bucket
-  keywords: string[];         // aliases/search terms
-  tags?: string[];            // optional cross-cutting tags (converter, generator…)
-  execution: ToolExecution;   // "local" | "server" | "hybrid"
-  inputType?: ToolDataType;   // what a Send-To may hand this tool
-  outputType?: ToolDataType;  // what this tool emits
-  shortName?: string;         // optional compact label
-  popular?: boolean;          // optional: homepage "popular" section
+  description: string; // one sentence, no marketing (drives SEO + header)
+  category: ToolCategoryId; // single primary bucket
+  keywords: string[]; // aliases/search terms
+  tags?: string[]; // optional cross-cutting tags (converter, generator…)
+  execution: ToolExecution; // "local" | "server" | "hybrid"
+  inputType?: ToolDataType; // what a Send-To may hand this tool
+  outputType?: ToolDataType; // what this tool emits
+  shortName?: string; // optional compact label
+  popular?: boolean; // optional: homepage "popular" section
 }
 ```
 
@@ -27,16 +27,16 @@ gives one place to add defaults/validation later):
 
 ```ts
 import { defineTool } from "@/lib/tool-sdk";
-export default defineTool({ /* … */ });
+export default defineTool({/* … */});
 ```
 
 ## `ToolExecution`, the privacy contract
 
-| Value    | Meaning                                                  |
-| -------- | -------------------------------------------------------- |
+| Value    | Meaning                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------ |
 | `local`  | Runs entirely in the browser. Input never leaves the device. **Default and strongly preferred.** |
-| `server` | Requires server processing.                              |
-| `hybrid` | Primarily local; may optionally use the server.          |
+| `server` | Requires server processing.                                                                      |
+| `hybrid` | Primarily local; may optionally use the server.                                                  |
 
 This value drives `ExecutionBadge`, the privacy indicator on cards and tool
 pages. There is **no** hand-written privacy text per page; change the metadata
@@ -76,6 +76,34 @@ interface ToolEntry {
 }
 ```
 
+## `ToolContent`
+
+The server-rendered prose for a tool page, authored in
+`src/tools/<id>/content.ts` with `defineContent`. Tools are client-only
+(`ssr: false`), so this is the entire indexable body of the page:
+
+```ts
+interface ToolContent {
+  title: string; // <title> minus the site name, 8-45 chars
+  metaDescription: string; // 110-170 chars
+  heading: string; // H2 opening the written section, unique
+  intro: string; // 60-90 words
+  steps: string[]; // 3-5 imperative sentences
+  notes?: string[]; // optional paragraphs: formats, limits, gotchas
+  faq: { question: string; answer: string }[]; // 3-5, drives FAQPage JSON-LD
+  related?: string[]; // tool ids for internal links
+}
+```
+
+Content is kept out of `definition.ts` on purpose. Definitions are imported
+eagerly by the client for search and the command palette; content is imported
+only by Server Components, via the generated `src/lib/content/registry.ts`
+(`pnpm generate:content`), so it never ships as JavaScript.
+
+Read it with `getToolContent(id)` from `@/lib/content`, and
+`getRelatedDefinitions(id)` for the internal links, which fall back to the same
+category when `related` is omitted.
+
 ## Categories
 
 Defined in [`categories.ts`](../src/lib/tool-sdk/categories.ts). The array order
@@ -99,13 +127,13 @@ is the homepage display order.
 
 Common helpers you'll use from components:
 
-| Function                              | Returns                                  |
-| ------------------------------------- | ---------------------------------------- |
-| `getAllDefinitions()`                 | every tool's metadata                    |
-| `getDefinition(id)`                   | one definition (or `undefined`)          |
-| `getEntry(id)`                        | metadata + loader                        |
-| `getDefinitionsByCategory(cat)`       | definitions in a category                |
-| `getPopularDefinitions()`             | `popular: true` tools                    |
-| `getToolIds()`                        | all ids (used by `generateStaticParams`) |
-| `searchTools(query)`                  | scored search results                    |
-| `getSendToTargets(sourceDefinition)`  | compatible Send-To destinations          |
+| Function                             | Returns                                  |
+| ------------------------------------ | ---------------------------------------- |
+| `getAllDefinitions()`                | every tool's metadata                    |
+| `getDefinition(id)`                  | one definition (or `undefined`)          |
+| `getEntry(id)`                       | metadata + loader                        |
+| `getDefinitionsByCategory(cat)`      | definitions in a category                |
+| `getPopularDefinitions()`            | `popular: true` tools                    |
+| `getToolIds()`                       | all ids (used by `generateStaticParams`) |
+| `searchTools(query)`                 | scored search results                    |
+| `getSendToTargets(sourceDefinition)` | compatible Send-To destinations          |

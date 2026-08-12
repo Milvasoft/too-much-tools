@@ -111,3 +111,60 @@ export interface ToolEntry {
   definition: ToolDefinition;
   load: () => Promise<{ default: ToolComponent }>;
 }
+
+/** One question/answer pair. Rendered on the page and as FAQPage JSON-LD. */
+export interface ToolFaqItem {
+  question: string;
+  answer: string;
+}
+
+/**
+ * The written, server-rendered half of a tool page: the prose a search engine
+ * (and a first-time visitor) can actually read, since the tool UI itself is
+ * client-only (`ssr: false`) and renders nothing in the initial HTML.
+ *
+ * Lives in `src/tools/<id>/content.ts`, NOT in `definition.ts`: definitions are
+ * imported eagerly by the client bundle for search and the command palette,
+ * while content is imported only by the Server Component that renders the page,
+ * so none of this text ships as JavaScript.
+ *
+ * Write it honestly. Everything here is a claim about what the tool does, so it
+ * should match `logic.ts`, not marketing copy.
+ */
+export interface ToolContent {
+  /**
+   * `<title>` for the page, without the site name (the layout template appends
+   * it). Lead with the term people search for; 30-45 characters.
+   */
+  title: string;
+
+  /**
+   * `<meta name="description">`, 140-160 characters. One concrete sentence
+   * about what the tool does plus what the user gets, not a slogan.
+   */
+  metaDescription: string;
+
+  /** H2 that opens the written section. Unique per tool, not "About". */
+  heading: string;
+
+  /**
+   * The opening paragraph, 60-90 words: what the tool does, who reaches for it
+   * and what "local" means for this particular kind of input.
+   */
+  intro: string;
+
+  /** "How to use it" steps, 3-5 imperative sentences in order. */
+  steps: string[];
+
+  /** Optional extra paragraphs: format notes, limits, gotchas. */
+  notes?: string[];
+
+  /** 3-5 questions people actually type into a search box. */
+  faq: ToolFaqItem[];
+
+  /**
+   * Ids of genuinely related tools, for internal linking. Falls back to other
+   * tools in the same category when omitted.
+   */
+  related?: string[];
+}

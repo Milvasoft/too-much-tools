@@ -1,6 +1,6 @@
 # Creating a Tool
 
-This is the guide you'll use most. A tool is a folder of four files plus one
+This is the guide you'll use most. A tool is a folder of five files plus one
 line in the registry.
 
 ## The fast path
@@ -12,7 +12,7 @@ pnpm create-tool url-encode "URL Encode / Decode" web
 ```
 
 This scaffolds `src/tools/url-encode/` with `definition.ts`, `logic.ts`,
-`logic.test.ts`, `component.tsx`, and **registers it** in
+`logic.test.ts`, `component.tsx`, `content.ts`, and **registers it** in
 `src/tools/registry.ts`. Then you just fill in the blanks.
 
 `<category>` must be one of the category ids in
@@ -20,7 +20,7 @@ This scaffolds `src/tools/url-encode/` with `definition.ts`, `logic.ts`,
 (`json`, `dotnet`, `encoding`, `security`, `text`, `devutils`, `sql`,
 `datetime`, `data`, `images`, `web`). It defaults to `devutils`.
 
-## The four files
+## The five files
 
 ### 1. `definition.ts`, metadata
 
@@ -31,15 +31,15 @@ every definition eagerly for search, categories and the command palette.
 import { defineTool } from "@/lib/tool-sdk";
 
 export default defineTool({
-  id: "url-encode",              // URL-safe id; also the route /tools/url-encode
+  id: "url-encode", // URL-safe id; also the route /tools/url-encode
   name: "URL Encode / Decode",
   description: "Percent-encode or decode text and URLs, all local.",
   category: "web",
   keywords: ["url", "encode", "decode", "percent", "uri", "querystring"],
-  execution: "local",            // "local" | "server" | "hybrid"
-  inputType: "text",             // what a Send-To may hand this tool
-  outputType: "url",             // what this tool emits
-  popular: false,                // optional: show in homepage "popular"
+  execution: "local", // "local" | "server" | "hybrid"
+  inputType: "text", // what a Send-To may hand this tool
+  outputType: "url", // what this tool emits
+  popular: false, // optional: show in homepage "popular"
 });
 ```
 
@@ -143,6 +143,47 @@ Use theme tokens for styling (`text-foreground`, `bg-surface`, `border-border`,
 `text-accent`), never hardcoded hex colors. See the
 [Design System](./design-system.md).
 
+### 5. `content.ts`, the page copy
+
+The component above is loaded with `ssr: false`, so it contributes nothing to
+the server-rendered HTML. Without `content.ts` a tool page is an H1, one
+sentence and an empty div, which is neither useful to someone who arrives from
+a search engine nor rankable.
+
+```ts
+import { defineContent } from "@/lib/tool-sdk";
+
+export default defineContent({
+  title: "URL Encoder & Decoder", // <title> minus the site name, 8-45 chars
+  metaDescription:
+    "Percent-encode or decode URLs and query parameters in your browser, component-wise or whole, with UTF-8 handled correctly.", // 110-170
+  heading: "Percent-encoding, both directions",
+  intro: "60-90 words: what it does, when you reach for it, what stays local.",
+  steps: ["Paste the URL…", "Choose component or full…", "Copy the result…"],
+  notes: ["Optional paragraphs about formats, limits or gotchas."],
+  faq: [{ question: "What is percent-encoding?", answer: "25-45 words." }],
+  related: ["url-parser", "query-string", "base64"],
+});
+```
+
+Then wire it up:
+
+```bash
+pnpm generate:content   # regenerates src/lib/content/registry.ts
+```
+
+Write it honestly: every sentence is a claim about what the code does, so read
+your own `logic.ts` before describing behaviour. `src/lib/content/content.test.ts`
+enforces the mechanical part, lengths, 3-5 steps, 3-5 answered questions, a
+minimum word count, valid `related` ids, and no heading, intro or answer
+duplicated from another tool. It cannot enforce that the text is worth reading,
+that part is on you.
+
+This file is deliberately separate from `definition.ts`: definitions are
+imported eagerly into the client bundle for search and the command palette,
+while content is imported only by the Server Component that renders the page,
+so none of this prose ships as JavaScript.
+
 ## Register it (if you didn't use the generator)
 
 Add one entry to `src/tools/registry.ts`:
@@ -171,6 +212,7 @@ expensive work to a worker. See [Web Workers](./web-workers.md) and the
 - [ ] `logic.ts` pure and framework-free
 - [ ] `logic.test.ts` covering edge cases
 - [ ] `component.tsx` using shared components and theme tokens
+- [ ] `content.ts` written from the real behaviour, then `pnpm generate:content`
 - [ ] Registered in `src/tools/registry.ts`
 - [ ] No input sent anywhere, logged, or placed in a URL
 - [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` all pass

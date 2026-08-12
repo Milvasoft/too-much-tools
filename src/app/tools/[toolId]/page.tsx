@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDefinition, getEntry, getToolIds } from "@/lib/registry";
-import { getCategory } from "@/lib/tool-sdk";
+import { getToolContent } from "@/lib/content";
+import { jsonLdScript, toolPageGraph } from "@/lib/content/structured-data";
 import { ToolHeader } from "@/components/tool/ToolHeader";
 import { ToolRunner } from "@/components/tool/ToolRunner";
+import { ToolPageContent } from "@/components/tool/ToolPageContent";
 import { SITE } from "@/lib/site";
 
 interface PageProps {
@@ -20,18 +22,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const def = getDefinition(toolId);
   if (!def) return {};
 
-  const category = getCategory(def.category);
-  const title = `${def.name}${category ? `, ${category.name} Tool` : ""}`;
+  const content = getToolContent(def.id);
+  // `content.title` is written for the search result (keyword first, ~40
+  // characters); the display name is the fallback until content is written.
+  const title = content?.title ?? def.name;
+  const description = content?.metaDescription ?? def.description;
   const url = `${SITE.url}/tools/${def.id}`;
 
   return {
     title,
-    description: def.description,
+    description,
     keywords: def.keywords,
     alternates: { canonical: url },
     openGraph: {
       title: `${def.name}, ${SITE.name}`,
-      description: def.description,
+      description,
       url,
       type: "website",
     },
@@ -44,26 +49,17 @@ export default async function ToolPage({ params }: PageProps) {
   if (!entry) notFound();
 
   const def = entry.definition;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: def.name,
-    description: def.description,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Any",
-    url: `${SITE.url}/tools/${def.id}`,
-    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
-    isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
-  };
+  const content = getToolContent(def.id);
 
   return (
     <div className="mx-auto max-w-[1560px]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(toolPageGraph(def, content)) }}
       />
-      <ToolHeader definition={entry.definition} />
-      <ToolRunner toolId={entry.definition.id} />
+      <ToolHeader definition={def} />
+      <ToolRunner toolId={def.id} />
+      <ToolPageContent definition={def} content={content} />
     </div>
   );
 }
