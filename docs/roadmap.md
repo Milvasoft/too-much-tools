@@ -2,7 +2,7 @@
 
 A living view of what's built and what's next. This is a guide, not a promise.
 
-## Done — Foundation, editor, PWA & 17 tools
+## Done, Foundation, editor, PWA & 17 tools
 
 - Modular tool system: SDK, registry, per-tool folders, `pnpm create-tool`.
 - Dynamic imports / code splitting per tool; SSG tool routes with SEO metadata.
@@ -12,7 +12,7 @@ A living view of what's built and what's next. This is a guide, not a promise.
 - Execution/privacy badges sourced from metadata (hover-expand on tool pages).
 - Send-To tool chaining with in-memory (never-URL) payload transfer.
 - Web Worker infrastructure (used by Text Compare) with main-thread fallback.
-- **CodeMirror 6 editor** behind the `ToolEditor` API — theme-adaptive syntax
+- **CodeMirror 6 editor** behind the `ToolEditor` API, theme-adaptive syntax
   highlighting, line numbers, folding, in-editor search.
 - **JSON Viewer** upgraded to flagship: formatted view **and** collapsible tree
   with copy-path / copy-value and search.
@@ -36,7 +36,7 @@ Fake Data Generator, CSV Viewer, XML Formatter, SQL → JSON, SQL Parameterizer,
 Config Validator (YAML/Docker/K8s), OpenAPI viewer + C# export, Code Formatter
 (Prettier), HTML → Markdown, DateTime Playground.
 
-**Now at 49 tools** — the image batch shipped: Image Compressor, Base64 Image
+**Now at 49 tools**, the image batch shipped: Image Compressor, Base64 Image
 Viewer, QR Code Generator, Barcode Generator and a color-key Background Remover,
 on reusable canvas-based image infrastructure (`lib/image`, `ImagePicker`).
 
@@ -45,7 +45,7 @@ follow-up; the current one is a fast, dependency-free color key.
 
 **Smart Paste** (50th tool) detects pasted content (JWT, JSON, SQL, XML, URL,
 CSV, cron, timestamp, UUID, connection string, data-URI image…) with pure
-heuristics — no AI — and routes it to the matching tool via the transfer buffer.
+heuristics, no AI, and routes it to the matching tool via the transfer buffer.
 
 ## Next up
 
@@ -72,13 +72,13 @@ Markdown → HTML.
 
 ### Platform hardening (shipped)
 
-- **Web Workers** via a reusable `useWorkerTransform` hook — SQL Formatter,
+- **Web Workers** via a reusable `useWorkerTransform` hook, SQL Formatter,
   JSON Diff and the JSON ↔ YAML/XML/CSV converters now offload large inputs
   (Text Compare already did).
-- **Error boundaries** — route-level (`app/error.tsx`, `global-error.tsx`) and a
+- **Error boundaries**, route-level (`app/error.tsx`, `global-error.tsx`) and a
   per-tool boundary so one crashing tool doesn't take down the page.
-- **CI** — GitHub Actions runs lint, type-check, tests, build and audit on PRs.
-- **SEO** — `sitemap.xml`, per-tool OpenGraph images (`next/og`), JSON-LD
+- **CI**, GitHub Actions runs lint, type-check, tests, build and audit on PRs.
+- **SEO**, `sitemap.xml`, per-tool OpenGraph images (`next/og`), JSON-LD
   structured data, and a sitemap reference in `robots.txt`.
 
 ### Still open (platform)
@@ -94,5 +94,5 @@ deep-links via `?category=` / `?tag=` (used by the tool-page breadcrumb).
 ## How to propose changes
 
 Open an issue describing the tool or feature and its `inputType`/`outputType`
-(for tools). Small, focused PRs are easier to review — see
+(for tools). Small, focused PRs are easier to review, see
 [CONTRIBUTING.md](../CONTRIBUTING.md).

@@ -41,6 +41,9 @@ yarn.lock
 # stray pnpm temp artifacts
 _tmp_*
 
+# FUSE mount orphans (created when a file is replaced while still open)
+.fuse_hidden*
+
 # cloudflare / wrangler
 .wrangler
 /out

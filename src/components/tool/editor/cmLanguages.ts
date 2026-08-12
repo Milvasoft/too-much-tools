@@ -8,7 +8,7 @@ import { yaml } from "@codemirror/lang-yaml";
 /**
  * Supported editor languages. Add a language by installing its
  * `@codemirror/lang-*` package and mapping it here. `text` (and anything
- * unmapped) falls back to no language extension — a plain monospace editor.
+ * unmapped) falls back to no language extension, a plain monospace editor.
  */
 export type EditorLanguage =
   | "text"

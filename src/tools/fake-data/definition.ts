@@ -4,7 +4,7 @@ export default defineTool({
   id: "fake-data",
   name: "Fake Data Generator",
   description:
-    "Generate realistic fake data from a field schema and export as JSON, CSV or SQL — locally.",
+    "Generate realistic fake data from a field schema and export as JSON, CSV or SQL, locally.",
   category: "data",
   keywords: [
     "fake",

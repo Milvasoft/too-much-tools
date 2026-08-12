@@ -2,7 +2,7 @@
 
 A collection of developer utilities that run in the browser. JSON formatting,
 token decoding, regex testing, base conversions, and the rest of the usual
-grab-bag — but the input stays on your machine instead of being posted to some
+grab-bag, but the input stays on your machine instead of being posted to some
 random website.
 
 That last part is the whole reason this exists. Most online dev tools work by
@@ -34,21 +34,24 @@ pnpm create-tool <id>
 
 ## What's in it
 
-55 tools at the moment. A rough map of the categories:
+100 tools at the moment. A rough map of the categories:
 
 | Category | Tools |
 | --- | --- |
 | JSON | Viewer/beautifier, diff, schema generate + validate, JSONPath, JSON ↔ YAML / XML / CSV |
 | .NET | C# ↔ JSON, C# ↔ TypeScript, appsettings ↔ env vars, connection string parser, escape/unescape |
 | Encoding | Base64, URL encode/decode, binary ↔ text |
-| Security | JWT decoder, hash & HMAC, ID generator (GUID/UUIDv7/ULID), password/key/AES/RSA |
-| Dev utilities | Regex tester, cron viewer, unicode inspector, number base, data size, ASCII table |
+| Security | JWT decoder, hash & HMAC, ID generator (GUID/UUIDv7/ULID), password/key/AES/RSA, bcrypt, TOTP, password strength, basic auth, BIP39 |
+| Dev utilities | Regex tester, cron viewer, unicode inspector, number base, data size, ASCII table, chmod calculator, docker run → compose |
 | SQL | Formatter, SQL → JSON, parameterizer |
 | Date & time | Timestamp and time-zone converter |
-| Data | CSV viewer, XML formatter (with a collapsible tree view), fake data, config validator |
-| Web | URL parser, query string, HTTP status & MIME lookup |
-| Text | Compare, case converter, string length, markdown editor |
+| Data | CSV viewer, XML formatter (with a collapsible tree view), fake data, config validator, JSON ↔ TOML, YAML ↔ TOML, YAML viewer, IBAN, phone parser |
+| Web | URL parser, query string, HTTP status & MIME lookup, color converter, user-agent parser, meta tags, slugify, email normalizer, SafeLink decoder, keycode info, HTML WYSIWYG |
+| Text | Compare, case converter, string length, markdown editor, NATO phonetic, list converter, math evaluator, string obfuscator, numeronym, text ↔ Unicode, ASCII art, emoji picker |
 | Images | Compressor, base64 viewer, QR code, barcode, background remover |
+| Network | IPv4 subnet calculator, IPv4 address converter, IPv4 range expander, IPv6 ULA generator, MAC generator, MAC vendor lookup, random port |
+| Images | (plus) SVG placeholder, WiFi QR |
+| Misc | Percentage & ETA calculators, benchmark builder, chronometer, device info, git cheatsheet |
 
 The editor is CodeMirror 6. There's a command palette on `Ctrl`/`⌘ K`, dark and
 light themes, and the whole thing installs as an offline PWA. A couple of extras
@@ -58,8 +61,8 @@ Send To lets you pipe one tool's output into another compatible tool. The
 compatible targets come from the type system, and the payload is handed over in
 memory rather than through the URL.
 
-Smart Paste looks at whatever you paste — in its own tool, the homepage search,
-or the command palette — and guesses the format (JWT, JSON, SQL, XML, URL, and
+Smart Paste looks at whatever you paste, in its own tool, the homepage search,
+or the command palette, and guesses the format (JWT, JSON, SQL, XML, URL, and
 so on) with plain heuristics, no model involved, then points you at the right
 tool.
 
@@ -83,7 +86,7 @@ code for the others. The details are in [docs/architecture.md](./docs/architectu
 
 Local tools don't send input to a server, a third party, an analytics endpoint,
 or a log, and nothing sensitive goes into the URL. The only things kept in the
-browser are preferences — favourites, recent tools, theme, editor settings —
+browser are preferences, favourites, recent tools, theme, editor settings,
 never the input or output of a tool. More in
 [docs/privacy-and-security.md](./docs/privacy-and-security.md).
 
@@ -97,8 +100,8 @@ pushes it on every commit), so you can just run it:
 docker run -p 3000:3000 milvasoft/toomuchtools:latest
 ```
 
-Tags are `latest` and the version from `package.json` (e.g. `0.1.0` and `0.1`)
-— pin to a version instead of `latest` for reproducible deploys. Or build the
+Tags are `latest` and the version from `package.json` (e.g. `0.1.0` and `0.1`),
+so pin to a version instead of `latest` for reproducible deploys. Or build the
 image locally:
 
 ```bash

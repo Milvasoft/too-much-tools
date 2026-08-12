@@ -5,7 +5,7 @@
  * preferences through here instead of touching localStorage directly, so the
  * backing store can later be swapped or synced without rewriting tools.
  *
- * IMPORTANT: this store is for *preferences* only — favorites, recents, theme,
+ * IMPORTANT: this store is for *preferences* only, favorites, recents, theme,
  * editor settings. Never persist tool input/output or secrets here.
  */
 
@@ -18,6 +18,10 @@ export interface Preferences {
   editorFontSize: number;
   cronDialect: "unix" | "quartz";
   density: "comfortable" | "compact";
+  /** Whether the left navigation sidebar is collapsed (slid out). */
+  sidebarCollapsed: boolean;
+  /** Category ids whose group is collapsed in the sidebar. */
+  collapsedCategories: string[];
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -27,6 +31,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   editorFontSize: 13,
   cronDialect: "unix",
   density: "comfortable",
+  sidebarCollapsed: false,
+  collapsedCategories: [],
 };
 
 const STORAGE_KEY = "tmt.preferences.v1";

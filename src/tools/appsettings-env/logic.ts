@@ -3,7 +3,7 @@
  *
  * The engine is split into (1) flatten JSON -> key/value entries and (2) render
  * entries in a target format. Adding a new output format means adding one
- * renderer — no rewrite. Reverse parsing rebuilds nested JSON from flat keys.
+ * renderer, no rewrite. Reverse parsing rebuilds nested JSON from flat keys.
  */
 
 export type Primitive = string | number | boolean | null;

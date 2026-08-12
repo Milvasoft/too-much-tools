@@ -7,7 +7,7 @@ const CONFIG: Record<
 > = {
   local: {
     label: "Local",
-    detail: "Runs entirely in your browser — your data never leaves your device.",
+    detail: "Runs entirely in your browser, your data never leaves your device.",
     dot: "bg-success",
   },
   server: {
@@ -23,7 +23,7 @@ const CONFIG: Record<
 };
 
 /**
- * Privacy indicator sourced entirely from a tool's `execution` metadata — never
+ * Privacy indicator sourced entirely from a tool's `execution` metadata, never
  * written by hand per page.
  *
  * - "compact":     dot + label, with the detail as a native tooltip (cards).
@@ -53,7 +53,7 @@ export function ExecutionBadge({
         <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", c.dot)} />
         <div className="text-xs leading-relaxed">
           <span className="font-semibold text-foreground">{c.label}</span>
-          <span className="text-foreground-muted"> — {c.detail}</span>
+          <span className="text-foreground-muted">, {c.detail}</span>
         </div>
       </div>
     );
@@ -70,7 +70,7 @@ export function ExecutionBadge({
         <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", c.dot)} />
         {c.label}
         <span className="max-w-0 overflow-hidden whitespace-nowrap text-foreground-subtle opacity-0 transition-all duration-200 group-hover:max-w-md group-hover:opacity-100">
-          <span className="pl-1">— {c.detail}</span>
+          <span>, {c.detail}</span>
         </span>
       </span>
     );

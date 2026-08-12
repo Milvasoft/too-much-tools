@@ -4,7 +4,7 @@ export default defineTool({
   id: "data-size",
   name: "Data Size Converter",
   description:
-    "Convert between bytes, KB/MB/GB/TB, binary KiB/MiB/GiB and bits — locally.",
+    "Convert between bytes, KB/MB/GB/TB, binary KiB/MiB/GiB and bits, locally.",
   category: "devutils",
   keywords: [
     "data",

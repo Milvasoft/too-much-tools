@@ -5,7 +5,7 @@
  *
  * Heavy tools (large diffs, big JSON, image work) offload their PURE logic to a
  * worker so the UI thread never freezes. Tiny transformations should stay on
- * the main thread — spinning up a worker for a few bytes is wasteful.
+ * the main thread, spinning up a worker for a few bytes is wasteful.
  *
  * Usage from a tool component:
  *   const worker = useMemo(

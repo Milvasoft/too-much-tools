@@ -17,12 +17,12 @@ test files are matched by `src/**/*.test.ts`.
 
 ## What to test
 
-- **Happy path** — the core transformation produces the expected output.
-- **Edge cases** — empty input, whitespace, Unicode/multibyte, very large input,
+- **Happy path**, the core transformation produces the expected output.
+- **Edge cases**, empty input, whitespace, Unicode/multibyte, very large input,
   malformed input, boundary values.
-- **Round-trips** — encode/decode and to/from conversions should be lossless
+- **Round-trips**, encode/decode and to/from conversions should be lossless
   (e.g. `decodeBase64(encodeBase64(x)) === x`, appsettings ↔ env).
-- **Error handling** — invalid input yields a helpful error, not a crash.
+- **Error handling**, invalid input yields a helpful error, not a crash.
 
 Especially test the tools where correctness is subtle: `csharp-to-json`,
 `appsettings-env`, `base64`, URL encoding, case transformations, JSON
@@ -58,7 +58,7 @@ describe("base64", () => {
 ## Testing components
 
 Component behavior is mostly a thin shell over `logic.ts`. If you do add
-component/interaction tests, keep them light — the logic is where the real
+component/interaction tests, keep them light, the logic is where the real
 coverage should be. Browser-only APIs (e.g. `DOMPurify`, `crypto`,
 `Worker`) belong in the component and are exercised in the app, not in the Node
 logic tests.

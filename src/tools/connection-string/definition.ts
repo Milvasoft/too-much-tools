@@ -4,7 +4,7 @@ export default defineTool({
   id: "connection-string",
   name: "Connection String Parser",
   description:
-    "Parse an ADO.NET/database connection string into key-values (and back) — locally.",
+    "Parse an ADO.NET/database connection string into key-values (and back), locally.",
   category: "dotnet",
   keywords: [
     "connection string",

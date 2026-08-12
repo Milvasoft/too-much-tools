@@ -6,7 +6,7 @@ import { tags as t } from "@lezer/highlight";
  * A single CodeMirror theme that adapts to light/dark automatically.
  *
  * Every color is emitted as a CSS `var(--…)`, so the same theme object works in
- * both modes — the values resolve against whatever `[data-theme]` is active.
+ * both modes, the values resolve against whatever `[data-theme]` is active.
  * Syntax colors come from `--syntax-*` tokens defined in globals.css and are
  * kept restrained (no rainbow), matching the product's visual direction.
  */

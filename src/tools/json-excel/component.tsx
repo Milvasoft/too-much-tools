@@ -168,7 +168,7 @@ export default function JsonExcelTool({ initialInput }: ToolComponentProps) {
       />
 
       <p className="mt-2 text-[11px] text-foreground-subtle">
-        Everything runs locally — the spreadsheet is generated in your browser and
+        Everything runs locally, the spreadsheet is generated in your browser and
         never uploaded.
       </p>
     </div>

@@ -4,7 +4,7 @@ import { getAllDefinitions } from "./index";
 /**
  * Whether a tool that accepts `target` should receive an output of type
  * `source`. Kept intentionally strict so the "Send To" menu only lists
- * meaningful destinations — no nonsensical entries.
+ * meaningful destinations, no nonsensical entries.
  *
  * Rules:
  *  - exact type match (json → json tools, sql → sql tools, …);

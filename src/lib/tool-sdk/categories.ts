@@ -30,6 +30,11 @@ export const CATEGORIES: ToolCategory[] = [
   },
   { id: "data", name: "Data", description: "CSV, fake data and tabular tools." },
   { id: "images", name: "Images", description: "Compress, encode and generate images." },
+  {
+    id: "network",
+    name: "Network",
+    description: "IP addresses, subnets and MAC lookups.",
+  },
   { id: "web", name: "Web", description: "URLs, query strings and frontend helpers." },
 ];
 

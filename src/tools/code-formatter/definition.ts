@@ -4,7 +4,7 @@ export default defineTool({
   id: "code-formatter",
   name: "Code Formatter",
   description:
-    "Format JavaScript, TypeScript, CSS, SCSS, HTML, JSON, YAML and Markdown with Prettier — locally.",
+    "Format JavaScript, TypeScript, CSS, SCSS, HTML, JSON, YAML and Markdown with Prettier, locally.",
   category: "web",
   keywords: [
     "prettier",

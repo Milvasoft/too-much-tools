@@ -1,5 +1,5 @@
 /**
- * Regex evaluation. This uses the JavaScript engine (RegExp) — semantics differ
+ * Regex evaluation. This uses the JavaScript engine (RegExp), semantics differ
  * from .NET/PCRE, so the UI must label the engine and never imply parity.
  */
 
@@ -22,7 +22,7 @@ export type RegexEngine = "js" | "dotnet";
 
 /**
  * Best-effort translation of a few .NET-only constructs to their JavaScript
- * equivalents. This does NOT make the JS engine behave like .NET — it only
+ * equivalents. This does NOT make the JS engine behave like .NET, it only
  * lets common .NET patterns run. The UI clearly labels ".NET (approximated)".
  */
 export function translateDotNet(pattern: string): string {
@@ -91,7 +91,7 @@ function toMatch(m: RegExpExecArray): RegexMatch {
 }
 
 // ---------------------------------------------------------------------------
-// Explanation — a best-effort token-by-token breakdown of the pattern.
+// Explanation, a best-effort token-by-token breakdown of the pattern.
 // ---------------------------------------------------------------------------
 
 export interface RegexToken {
@@ -197,7 +197,7 @@ export function explainRegex(pattern: string): RegexToken[] {
     if (c === "(") {
       flush();
       const { desc, advance } = classifyGroup(pattern.slice(i));
-      out.push({ token: pattern.slice(i, i + advance), description: `${desc} — start` });
+      out.push({ token: pattern.slice(i, i + advance), description: `${desc}, start` });
       i += advance;
       continue;
     }

@@ -1,7 +1,7 @@
 /**
  * Parse SQL `INSERT` statements into JSON rows. Supports multiple statements,
  * multi-row VALUES, quoted strings (with '' escapes), numbers, NULL and
- * booleans. Best-effort — not a full SQL parser.
+ * booleans. Best-effort, not a full SQL parser.
  */
 
 type SqlValue = string | number | boolean | null;
@@ -67,7 +67,7 @@ function coerce(raw: string): SqlValue {
     if (Number.isSafeInteger(n)) return n;
   }
   if (/^-?\d*\.\d+$/.test(t)) return Number(t);
-  return t; // unquoted token (e.g. function call) — keep as text
+  return t; // unquoted token (e.g. function call), keep as text
 }
 
 /** Split a VALUES clause into top-level ( … ) tuples. */

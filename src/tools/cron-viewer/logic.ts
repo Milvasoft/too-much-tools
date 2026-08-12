@@ -30,7 +30,7 @@ export function describeCron(expr: string, now: Date = new Date()): CronResult {
     description = cronstrue.toString(trimmed, {
       throwExceptionOnParseError: true,
       use24HourTimeFormat: true,
-      // cronstrue treats a 6-field expression as having seconds — matches Quartz.
+      // cronstrue treats a 6-field expression as having seconds, matches Quartz.
     });
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
@@ -95,7 +95,7 @@ export function cronToQuartz(expr: string): CronConversion {
 
 /**
  * Hangfire uses Cronos, which accepts standard Unix cron (5-field) and optional
- * 6-field with leading seconds — so the expression is unchanged.
+ * 6-field with leading seconds, so the expression is unchanged.
  */
 export function cronToHangfire(expr: string): CronConversion {
   return {

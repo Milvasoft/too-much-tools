@@ -4,7 +4,7 @@ export default defineTool({
   id: "sql-formatter",
   name: "SQL Formatter",
   description:
-    "Format and beautify SQL for many dialects, with keyword casing — all local.",
+    "Format and beautify SQL for many dialects, with keyword casing, all local.",
   category: "sql",
   keywords: ["sql", "format", "beautify", "prettify", "query", "postgres", "mysql", "tsql"],
   tags: ["formatter"],

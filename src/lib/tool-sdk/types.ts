@@ -10,6 +10,7 @@ export type ToolDataType =
   | "json"
   | "xml"
   | "yaml"
+  | "toml"
   | "sql"
   | "markdown"
   | "html"
@@ -41,6 +42,7 @@ export type ToolCategoryId =
   | "datetime"
   | "data"
   | "images"
+  | "network"
   | "web";
 
 export interface ToolCategory {
@@ -52,7 +54,7 @@ export interface ToolCategory {
 
 /**
  * The metadata contract every tool must satisfy. This object is intentionally
- * lightweight — it must NOT import heavy libraries or the tool's React
+ * lightweight, it must NOT import heavy libraries or the tool's React
  * component, so the registry can load every definition eagerly for search,
  * categories and the command palette without shipping tool code.
  */
@@ -92,7 +94,7 @@ export interface ToolDefinition {
 /**
  * A tool's React component receives an optional initial input, which is how a
  * "Send To" hands data to the destination tool. Components must treat this as
- * ephemeral seed state — never persist it.
+ * ephemeral seed state, never persist it.
  */
 export interface ToolComponentProps {
   initialInput?: string;

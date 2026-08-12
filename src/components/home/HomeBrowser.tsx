@@ -66,7 +66,7 @@ export function HomeBrowser() {
   const { favorites } = useFavorites();
   const { recents } = useRecents();
 
-  // Read an initial filter from the URL (?category= / ?tag=) — lets the tool
+  // Read an initial filter from the URL (?category= / ?tag=), lets the tool
   // page breadcrumb and shared links deep-link into a filtered view.
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);

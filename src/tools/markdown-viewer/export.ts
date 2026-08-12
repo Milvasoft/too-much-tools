@@ -1,6 +1,6 @@
 /**
  * Export registry for the Markdown tool. New output formats (e.g. PDF) can be
- * added by registering another entry — the toolbar renders whatever is enabled
+ * added by registering another entry, the toolbar renders whatever is enabled
  * here, so the UI needs no changes.
  */
 
@@ -56,7 +56,7 @@ export const EXPORTERS: Exporter[] = [
   // renders `html` to a PDF Blob and set enabled: true).
   {
     format: "pdf",
-    label: "PDF (.pdf) — coming soon",
+    label: "PDF (.pdf), coming soon",
     ext: "pdf",
     enabled: false,
     build: ({ html, title }) =>

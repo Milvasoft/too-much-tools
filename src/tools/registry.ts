@@ -56,13 +56,58 @@ import dataSize from "./data-size/definition";
 import binaryText from "./binary-text/definition";
 import numberBase from "./number-base/definition";
 import asciiTable from "./ascii-table/definition";
+import ipv4SubnetCalculator from "./ipv4-subnet-calculator/definition";
+import ipv4AddressConverter from "./ipv4-address-converter/definition";
+import ipv4RangeExpander from "./ipv4-range-expander/definition";
+import ipv6UlaGenerator from "./ipv6-ula-generator/definition";
+import macAddressGenerator from "./mac-address-generator/definition";
+import macAddressLookup from "./mac-address-lookup/definition";
+import bcryptTool from "./bcrypt-tool/definition";
+import totpGenerator from "./totp-generator/definition";
+import passwordStrengthAnalyser from "./password-strength-analyser/definition";
+import basicAuthGenerator from "./basic-auth-generator/definition";
+import bip39Generator from "./bip39-generator/definition";
+import colorConverter from "./color-converter/definition";
+import romanNumeralConverter from "./roman-numeral-converter/definition";
+import temperatureConverter from "./temperature-converter/definition";
+import textToNato from "./text-to-nato/definition";
+import jsonToml from "./json-toml/definition";
+import yamlToml from "./yaml-toml/definition";
+import chmodCalculator from "./chmod-calculator/definition";
+import dockerRunToCompose from "./docker-run-to-compose/definition";
+import userAgentParser from "./user-agent-parser/definition";
+import metaTagGenerator from "./meta-tag-generator/definition";
+import slugifyString from "./slugify-string/definition";
+import emailNormalizer from "./email-normalizer/definition";
+import safelinkDecoder from "./safelink-decoder/definition";
+import keycodeInfo from "./keycode-info/definition";
+import htmlWysiwygEditor from "./html-wysiwyg-editor/definition";
+import yamlViewer from "./yaml-viewer/definition";
+import listConverter from "./list-converter/definition";
+import mathEvaluator from "./math-evaluator/definition";
+import stringObfuscator from "./string-obfuscator/definition";
+import numeronymGenerator from "./numeronym-generator/definition";
+import textToUnicode from "./text-to-unicode/definition";
+import asciiTextDrawer from "./ascii-text-drawer/definition";
+import emojiPicker from "./emoji-picker/definition";
+import ibanValidator from "./iban-validator/definition";
+import phoneParser from "./phone-parser/definition";
+import svgPlaceholder from "./svg-placeholder/definition";
+import wifiQr from "./wifi-qr/definition";
+import percentageCalculator from "./percentage-calculator/definition";
+import etaCalculator from "./eta-calculator/definition";
+import randomPort from "./random-port/definition";
+import benchmarkBuilder from "./benchmark-builder/definition";
+import chronometer from "./chronometer/definition";
+import deviceInformation from "./device-information/definition";
+import gitMemo from "./git-memo/definition";
 
 /**
  * The single source of truth for installed tools.
  *
  * Adding a tool means: create `src/tools/<id>/{definition,component,logic}.ts`
  * then add ONE entry below. No switch statements, no edits elsewhere. The
- * `load` thunk is a dynamic import so each tool is code-split — opening one
+ * `load` thunk is a dynamic import so each tool is code-split, opening one
  * tool never downloads another's JavaScript.
  *
  * `scripts/create-tool.mjs` automates both steps.
@@ -123,4 +168,49 @@ export const TOOL_ENTRIES: ToolEntry[] = [
   { definition: binaryText, load: () => import("./binary-text/component") },
   { definition: numberBase, load: () => import("./number-base/component") },
   { definition: asciiTable, load: () => import("./ascii-table/component") },
+  { definition: ipv4SubnetCalculator, load: () => import("./ipv4-subnet-calculator/component") },
+  { definition: ipv4AddressConverter, load: () => import("./ipv4-address-converter/component") },
+  { definition: ipv4RangeExpander, load: () => import("./ipv4-range-expander/component") },
+  { definition: ipv6UlaGenerator, load: () => import("./ipv6-ula-generator/component") },
+  { definition: macAddressGenerator, load: () => import("./mac-address-generator/component") },
+  { definition: macAddressLookup, load: () => import("./mac-address-lookup/component") },
+  { definition: bcryptTool, load: () => import("./bcrypt-tool/component") },
+  { definition: totpGenerator, load: () => import("./totp-generator/component") },
+  { definition: passwordStrengthAnalyser, load: () => import("./password-strength-analyser/component") },
+  { definition: basicAuthGenerator, load: () => import("./basic-auth-generator/component") },
+  { definition: bip39Generator, load: () => import("./bip39-generator/component") },
+  { definition: colorConverter, load: () => import("./color-converter/component") },
+  { definition: romanNumeralConverter, load: () => import("./roman-numeral-converter/component") },
+  { definition: temperatureConverter, load: () => import("./temperature-converter/component") },
+  { definition: textToNato, load: () => import("./text-to-nato/component") },
+  { definition: jsonToml, load: () => import("./json-toml/component") },
+  { definition: yamlToml, load: () => import("./yaml-toml/component") },
+  { definition: chmodCalculator, load: () => import("./chmod-calculator/component") },
+  { definition: dockerRunToCompose, load: () => import("./docker-run-to-compose/component") },
+  { definition: userAgentParser, load: () => import("./user-agent-parser/component") },
+  { definition: metaTagGenerator, load: () => import("./meta-tag-generator/component") },
+  { definition: slugifyString, load: () => import("./slugify-string/component") },
+  { definition: emailNormalizer, load: () => import("./email-normalizer/component") },
+  { definition: safelinkDecoder, load: () => import("./safelink-decoder/component") },
+  { definition: keycodeInfo, load: () => import("./keycode-info/component") },
+  { definition: htmlWysiwygEditor, load: () => import("./html-wysiwyg-editor/component") },
+  { definition: yamlViewer, load: () => import("./yaml-viewer/component") },
+  { definition: listConverter, load: () => import("./list-converter/component") },
+  { definition: mathEvaluator, load: () => import("./math-evaluator/component") },
+  { definition: stringObfuscator, load: () => import("./string-obfuscator/component") },
+  { definition: numeronymGenerator, load: () => import("./numeronym-generator/component") },
+  { definition: textToUnicode, load: () => import("./text-to-unicode/component") },
+  { definition: asciiTextDrawer, load: () => import("./ascii-text-drawer/component") },
+  { definition: emojiPicker, load: () => import("./emoji-picker/component") },
+  { definition: ibanValidator, load: () => import("./iban-validator/component") },
+  { definition: phoneParser, load: () => import("./phone-parser/component") },
+  { definition: svgPlaceholder, load: () => import("./svg-placeholder/component") },
+  { definition: wifiQr, load: () => import("./wifi-qr/component") },
+  { definition: percentageCalculator, load: () => import("./percentage-calculator/component") },
+  { definition: etaCalculator, load: () => import("./eta-calculator/component") },
+  { definition: randomPort, load: () => import("./random-port/component") },
+  { definition: benchmarkBuilder, load: () => import("./benchmark-builder/component") },
+  { definition: chronometer, load: () => import("./chronometer/component") },
+  { definition: deviceInformation, load: () => import("./device-information/component") },
+  { definition: gitMemo, load: () => import("./git-memo/component") },
 ];

@@ -45,7 +45,7 @@ export default function JwtDecoderTool({ initialInput }: ToolComponentProps) {
       />
 
       <div className="rounded-md border border-border bg-surface-secondary px-3 py-2 text-[11px] text-foreground-muted">
-        Decoded locally. The signature is <strong>not</strong> verified — this
+        Decoded locally. The signature is <strong>not</strong> verified, this
         shows the token contents, not that it is trusted.
       </div>
 

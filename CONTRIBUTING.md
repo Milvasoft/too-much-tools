@@ -16,7 +16,7 @@ full reference:
 2. **Logic is pure and separate from UI.** All transformation logic lives in
    `logic.ts` as pure functions. Components only handle state and rendering.
 3. **Tools don't know about each other.** Compatibility and navigation go
-   through the registry and the type system — never import one tool from another.
+   through the registry and the type system, never import one tool from another.
 4. **Small footprint.** Before adding a dependency, ask whether it's really
    needed. Before adding a big abstraction, ask whether it still makes sense at
    100+ tools.
@@ -53,15 +53,15 @@ src/
 
 The spec sketched `packages/core`, `packages/ui`, `tools/*`. We deliberately use
 a **single Next.js app with strict internal modules** instead. It preserves the
-same modular/plugin philosophy — a tool SDK, a registry, and self-contained tool
-folders — while keeping `docker run` trivial and onboarding a contributor to a
+same modular/plugin philosophy, a tool SDK, a registry, and self-contained tool
+folders, while keeping `docker run` trivial and onboarding a contributor to a
 single `pnpm install`. The module boundaries (`lib/tool-sdk`, `lib/registry`,
 `components/ui`, `tools/*`) are the seams you'd otherwise get from packages; they
 can be extracted into real packages later without touching tool code.
 
 ## Anatomy of a tool
 
-### 1. `definition.ts` — metadata
+### 1. `definition.ts`, metadata
 
 ```ts
 import { defineTool } from "@/lib/tool-sdk";
@@ -79,16 +79,16 @@ export default defineTool({
 });
 ```
 
-Keep this file **light** — no heavy libraries, no React component. The registry
+Keep this file **light**, no heavy libraries, no React component. The registry
 imports every definition eagerly (for search, categories, the palette), so heavy
 imports here would bloat the initial bundle.
 
-### 2. `logic.ts` — pure functions
+### 2. `logic.ts`, pure functions
 
 All real work goes here as pure, framework-free functions. This is what gets
 unit-tested, what a Web Worker runs, and what tool chaining could reuse.
 
-### 3. `logic.test.ts` — tests
+### 3. `logic.test.ts`, tests
 
 Every tool with non-trivial logic must have tests, including edge cases. Test
 behavior, not implementation details.
@@ -97,15 +97,15 @@ behavior, not implementation details.
 pnpm test
 ```
 
-### 4. `component.tsx` — the UI
+### 4. `component.tsx`, the UI
 
 A Client Component (`"use client"`) with a default export. It accepts
-`ToolComponentProps` (`{ initialInput?: string }`) — that's how a **Send To**
+`ToolComponentProps` (`{ initialInput?: string }`), that's how a **Send To**
 seeds the tool. Treat `initialInput` as ephemeral; never persist it.
 
 Reuse the shared building blocks: `ToolEditor`, `ConverterLayout`, `Button`,
 `CopyButton`, `SendToMenu`. Reference theme tokens (`text-foreground`,
-`bg-surface`, `border-border`, `text-accent`) — never hardcoded hex colors.
+`bg-surface`, `border-border`, `text-accent`), never hardcoded hex colors.
 
 ### 5. Register it
 
@@ -119,7 +119,7 @@ export const TOOL_ENTRIES: ToolEntry[] = [
 ];
 ```
 
-The `load` thunk is a dynamic import — that's what makes each tool code-split.
+The `load` thunk is a dynamic import, that's what makes each tool code-split.
 `pnpm create-tool <id>` scaffolds the folder and inserts this entry for you.
 
 ## How the pieces work
@@ -127,7 +127,7 @@ The `load` thunk is a dynamic import — that's what makes each tool code-split.
 ### Execution modes & the privacy badge
 
 `ExecutionBadge` renders from `definition.execution`. There is no per-page
-hand-written privacy text — change the metadata and the badge follows.
+hand-written privacy text, change the metadata and the badge follows.
 
 ### Input/output types & Send To
 

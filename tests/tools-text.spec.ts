@@ -11,8 +11,10 @@ test("Text Compare summarizes changes", async ({ page }) => {
 test("String Length counts UTF-8 bytes vs code points", async ({ page }) => {
   await page.goto("/tools/string-length");
   await setEditor(page, 0, "😀"); // 1 code point, 4 UTF-8 bytes, 2 UTF-16 units
-  await expect(page.getByText("4", { exact: true })).toBeVisible();
-  await expect(page.getByText("2", { exact: true })).toBeVisible();
+  // Scope to <main>: the sidebar shows per-category tool counts (bare numbers).
+  const main = page.getByRole("main");
+  await expect(main.getByText("4", { exact: true })).toBeVisible();
+  await expect(main.getByText("2", { exact: true })).toBeVisible();
 });
 
 test("Markdown Viewer renders a heading in the preview", async ({ page }) => {

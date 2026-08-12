@@ -1,0 +1,11 @@
+# pnpm settings. pnpm 10+ reads configuration from this file instead of the
+# "pnpm" field in package.json. The `packages` list keeps older pnpm (v9, used
+# in CI) happy — it treats the repo root as the single project.
+packages:
+  - .
+
+# pnpm 11+ blocks dependency install scripts unless explicitly allowed here.
+# These native dev dependencies need to build (Vitest/esbuild, ESLint resolver).
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true

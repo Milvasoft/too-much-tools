@@ -1,6 +1,6 @@
 /**
  * Shared, dependency-free image helpers for the image tools. Everything runs in
- * the browser (canvas / FileReader) — images are never uploaded.
+ * the browser (canvas / FileReader), images are never uploaded.
  */
 
 export function formatBytes(bytes: number): string {

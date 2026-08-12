@@ -8,7 +8,7 @@ interface Params<Req, Res> {
   createWorker?: () => Worker;
   /** Build the request from current state (read fresh when the effect runs). */
   buildRequest: () => Req;
-  /** Main-thread implementation — used for small inputs and as a worker fallback. */
+  /** Main-thread implementation, used for small inputs and as a worker fallback. */
   compute: (req: Req) => Res;
   /** Input size metric (e.g. text length) used to decide worker vs main thread. */
   size: number;
@@ -27,7 +27,7 @@ interface State<Res> {
 /**
  * Runs a pure transform, transparently offloading to a Web Worker when the
  * input is large enough (keeps the UI responsive), with a main-thread fallback.
- * Small inputs run synchronously on the main thread — spinning up a worker for a
+ * Small inputs run synchronously on the main thread, spinning up a worker for a
  * few bytes is wasteful.
  *
  * Functions are read through refs so they don't need to be stable; invalidation

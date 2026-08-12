@@ -9,7 +9,7 @@ test("Regex Tester highlights matches", async ({ page }) => {
 
 test("Cron Viewer describes the schedule", async ({ page }) => {
   await page.goto("/tools/cron-viewer");
-  // The description paragraph (also appears as a preset button — take the first).
+  // The description paragraph (also appears as a preset button, take the first).
   await expect(page.getByText(/Every 5 minutes/i).first()).toBeVisible();
 });
 

@@ -4,7 +4,7 @@ export default defineTool({
   id: "openapi",
   name: "OpenAPI Viewer",
   description:
-    "Explore an OpenAPI/Swagger spec (JSON or YAML) and generate C# models from its schemas — locally.",
+    "Explore an OpenAPI/Swagger spec (JSON or YAML) and generate C# models from its schemas, locally.",
   category: "web",
   keywords: [
     "openapi",

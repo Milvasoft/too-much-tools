@@ -1,6 +1,6 @@
 # Self-Hosting
 
-Too Much Tools is designed to run entirely inside your own infrastructure — no
+Too Much Tools is designed to run entirely inside your own infrastructure, no
 mandatory external SaaS, no telemetry you didn't opt into. Because local tools
 run in the browser, a self-hosted instance is fully functional offline of any
 backend service.
@@ -8,7 +8,7 @@ backend service.
 ## Docker (recommended)
 
 A pre-built image is published to Docker Hub at
-[`milvasoft/toomuchtools`](https://hub.docker.com/r/milvasoft/toomuchtools) — CI
+[`milvasoft/toomuchtools`](https://hub.docker.com/r/milvasoft/toomuchtools), CI
 builds and pushes it on every commit to the default branch, so you don't have to
 build anything yourself:
 
@@ -18,8 +18,8 @@ docker run -p 3000:3000 milvasoft/toomuchtools:latest
 
 Available tags:
 
-- `latest` — the newest build from the default branch.
-- `0.1.0` / `0.1` — the `version` field from `package.json`, published on each
+- `latest`, the newest build from the default branch.
+- `0.1.0` / `0.1`, the `version` field from `package.json`, published on each
   default-branch push. Bump the version in `package.json` to cut a new release.
 
 For reproducible deploys, pin to a version tag rather than `latest`:
@@ -53,12 +53,12 @@ Add them under **Settings → Secrets and variables → Actions**.
 
 The [`Dockerfile`](../Dockerfile) is a multi-stage build:
 
-1. **deps** — install with pnpm from a frozen lockfile.
-2. **builder** — `pnpm build` (Next.js standalone output).
-3. **runner** — a slim image running `node server.js` as a non-root user.
+1. **deps**, install with pnpm from a frozen lockfile.
+2. **builder**, `pnpm build` (Next.js standalone output).
+3. **runner**, a slim image running `node server.js` as a non-root user.
 
 Next.js **standalone** output (`output: "standalone"` in `next.config.ts`) means
-the runtime image ships only the server and the assets it needs — no external
+the runtime image ships only the server and the assets it needs, no external
 services required.
 
 ## Configuration
@@ -86,7 +86,7 @@ pnpm start          # serves the production build on PORT (default 3000)
 
 ## Static export (Cloudflare Pages, Netlify, S3, any CDN)
 
-The app has **no server-side logic** — every tool runs in the browser — so it can
+The app has **no server-side logic**, every tool runs in the browser, so it can
 be shipped as a fully static site with no Node server or Worker at all. This
 avoids serverless size limits (e.g. Cloudflare Workers' 3 MB cap).
 
@@ -101,16 +101,16 @@ Node standalone server used by Docker. Deploy `out/` to any static host:
 # Cloudflare Pages
 npx wrangler pages deploy out
 
-# or any static server / CDN — just serve the ./out directory
+# or any static server / CDN, just serve the ./out directory
 ```
 
 `out/` contains prerendered HTML for every tool, `sitemap.xml`, and per-tool
 OpenGraph images. On Cloudflare, prefer Pages / static assets over
-`@opennextjs/cloudflare` for this app — there's no server to run.
+`@opennextjs/cloudflare` for this app, there's no server to run.
 
 ## Reverse proxy
 
-Put it behind nginx/Caddy/Traefik like any Next.js app — proxy to port 3000.
+Put it behind nginx/Caddy/Traefik like any Next.js app, proxy to port 3000.
 No sticky sessions or shared state are needed; the app is stateless on the
 server (all personalization is client-side).
 

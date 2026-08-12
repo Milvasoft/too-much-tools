@@ -13,7 +13,7 @@ import {
 } from "./logic";
 import { cn } from "@/components/ui/cn";
 
-const WORKER_THRESHOLD = 40_000; // chars — below this, diff on the main thread
+const WORKER_THRESHOLD = 40_000; // chars, below this, diff on the main thread
 
 // Conventional side-by-side coloring per row type: [left cell, right cell].
 const SIDE_BG: Record<DiffRowType, [string, string]> = {

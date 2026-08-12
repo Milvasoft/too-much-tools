@@ -22,7 +22,7 @@ export default function Error({
         This tool hit an unexpected error
       </h1>
       <p className="mt-2 text-sm text-foreground-muted">
-        Your data stays in your browser — nothing was sent anywhere. Try again, or
+        Your data stays in your browser, nothing was sent anywhere. Try again, or
         head back to all tools.
       </p>
       <div className="mt-6 flex items-center justify-center gap-2">

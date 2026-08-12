@@ -4,13 +4,14 @@ import { SITE } from "@/lib/site";
 import { ThemeProvider, themeScript } from "@/components/theme/ThemeProvider";
 import { CommandPaletteProvider } from "@/components/command-palette/CommandPaletteProvider";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { Sidebar } from "@/components/layout/Sidebar";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} — ${SITE.tagline}`,
-    template: `%s — ${SITE.name}`,
+    default: `${SITE.name}, ${SITE.tagline}`,
+    template: `%s, ${SITE.name}`,
   },
   description: SITE.description,
   applicationName: SITE.name,
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE.name,
-    title: `${SITE.name} — ${SITE.tagline}`,
+    title: `${SITE.name}, ${SITE.tagline}`,
     description: SITE.description,
     url: SITE.url,
     images: [{ url: "/tmt.png", width: 1254, height: 1254, alt: SITE.name }],
@@ -53,7 +54,12 @@ export default function RootLayout({
         <ThemeProvider>
           <CommandPaletteProvider>
             <AppHeader />
-            <main className="mx-auto max-w-[1760px] px-6 py-6">{children}</main>
+            <div className="flex">
+              <Sidebar />
+              <main className="mx-auto min-w-0 max-w-[1600px] flex-1 px-6 py-6">
+                {children}
+              </main>
+            </div>
           </CommandPaletteProvider>
         </ThemeProvider>
         <ServiceWorkerRegister />

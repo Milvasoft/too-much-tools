@@ -4,7 +4,7 @@ export default defineTool({
   id: "json-string",
   name: "JSON ↔ String",
   description:
-    "Stringify JSON into an escaped string literal for code, or parse a string back to JSON — locally.",
+    "Stringify JSON into an escaped string literal for code, or parse a string back to JSON, locally.",
   category: "json",
   keywords: [
     "json",

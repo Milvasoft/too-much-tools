@@ -6,7 +6,7 @@ import { DEFAULT_PREFERENCES, preferences, type Preferences } from "./store";
 /**
  * Subscribe a component to a single preference. Uses useSyncExternalStore so
  * every consumer stays consistent and SSR renders the default (avoiding
- * hydration mismatches — the real value is applied after mount).
+ * hydration mismatches, the real value is applied after mount).
  */
 export function usePreference<K extends keyof Preferences>(
   key: K,

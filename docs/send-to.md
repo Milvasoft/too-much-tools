@@ -1,7 +1,7 @@
 # Send To & Tool Chaining
 
 **Send To** lets a tool's output flow straight into a compatible tool, so users
-stop copy-pasting between utilities. It's a core differentiator — and it's built
+stop copy-pasting between utilities. It's a core differentiator, and it's built
 so tools never know about each other.
 
 ## The idea
@@ -30,7 +30,7 @@ getSendToTargets(sourceDefinition) // → ToolDefinition[]
 The rules (in `accepts(target, source)`) are intentionally **strict** so the
 menu only lists meaningful destinations:
 
-- **Exact type match** — `json` output → `json`-input tools, `sql` → `sql`, etc.
+- **Exact type match**, `json` output → `json`-input tools, `sql` → `sql`, etc.
 - A small **curated coercion** map for genuinely useful cross-type sends:
   - `jwt` → `json` (a decoded JWT payload is JSON),
   - `html` → `markdown`,
@@ -43,7 +43,7 @@ produced nonsensical entries. Add a new coercion in `COERCIONS`
 (`lib/registry/compatibility.ts`) when a cross-type send is truly useful.
 
 The source tool is excluded from its own target list. Compatibility is about
-**data**, not execution — a local tool can send to a server tool.
+**data**, not execution, a local tool can send to a server tool.
 
 Because this lives entirely in the registry/type system, **a JSON tool never
 imports a JSON viewer**. Add a new compatibility edge in one place and every
@@ -68,7 +68,7 @@ const staged = consumeTransfer(toolId);
 
 ### Why in-memory and never the URL
 
-Tool payloads can contain secrets — tokens, connection strings, JSON with PII.
+Tool payloads can contain secrets, tokens, connection strings, JSON with PII.
 Putting them in the URL would leak them into browser history, server logs and
 `Referer` headers. Keeping them in memory also means a refresh discards the
 payload, which is the privacy-safe default. See
@@ -107,7 +107,7 @@ export default function MyTool({ initialInput }: ToolComponentProps) {
 ## Future: multi-step pipelines
 
 The `TransferPayload` carries `sourceType` and `sourceToolId`, and compatibility
-is a pure function over types — enough to later build:
+is a pure function over types, enough to later build:
 
 ```
 Input ─▶ Base64 Decode ─▶ JSON Parse ─▶ JSONPath ─▶ Output

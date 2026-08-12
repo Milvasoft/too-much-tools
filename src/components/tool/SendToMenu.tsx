@@ -8,7 +8,7 @@ import { stageTransfer } from "@/lib/transfer/transfer";
 import { Button } from "@/components/ui/Button";
 
 /**
- * "Send To" — hands the current tool's output to a compatible tool. Targets are
+ * "Send To", hands the current tool's output to a compatible tool. Targets are
  * computed from the type system (registry), so this tool has no idea which
  * other tools exist. The payload travels in-memory (never the URL) and is
  * consumed once by the destination after navigation.

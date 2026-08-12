@@ -3,10 +3,10 @@
 There are two kinds of client state in Too Much Tools, and the distinction is a
 **product guarantee**, not just a code detail:
 
-- **Preferences** — non-sensitive, persisted locally.
-- **Tool data** — ephemeral, never persisted.
+- **Preferences**, non-sensitive, persisted locally.
+- **Tool data**, ephemeral, never persisted.
 
-## Preferences — `src/lib/preferences`
+## Preferences, `src/lib/preferences`
 
 A single, centralized store. Components never touch `localStorage` directly, so
 the backing store can be swapped or synced later without rewriting tools.
@@ -40,7 +40,7 @@ theme · favorites (tool ids) · recents (tool ids)
 editorFontSize · cronDialect · density
 ```
 
-Recents store **tool ids only** — never the input you typed into a tool.
+Recents store **tool ids only**, never the input you typed into a tool.
 
 ### What must never be stored
 
@@ -50,9 +50,9 @@ encryption keys · SQL with sensitive data · any tool input or output
 ```
 
 If a future feature lets users save content, it must be **explicit and
-user-controlled** — never automatic.
+user-controlled**, never automatic.
 
-## Send-To transfer buffer — `src/lib/transfer`
+## Send-To transfer buffer, `src/lib/transfer`
 
 An in-memory, single-consumption hand-off for Send-To payloads. It is
 deliberately **not** persisted and **not** in the URL, because payloads may be
@@ -63,7 +63,7 @@ stageTransfer({ toolId, value, sourceType, sourceToolId }); // source stages
 const staged = consumeTransfer(toolId);                     // destination consumes once
 ```
 
-A page refresh discards any staged payload — the privacy-safe default. See
+A page refresh discards any staged payload, the privacy-safe default. See
 [Send To](./send-to.md) and [Privacy & Security](./privacy-and-security.md).
 
 ## No accounts (for now)

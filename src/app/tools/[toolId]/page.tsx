@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!def) return {};
 
   const category = getCategory(def.category);
-  const title = `${def.name}${category ? ` — ${category.name} Tool` : ""}`;
+  const title = `${def.name}${category ? `, ${category.name} Tool` : ""}`;
   const url = `${SITE.url}/tools/${def.id}`;
 
   return {
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     keywords: def.keywords,
     alternates: { canonical: url },
     openGraph: {
-      title: `${def.name} — ${SITE.name}`,
+      title: `${def.name}, ${SITE.name}`,
       description: def.description,
       url,
       type: "website",

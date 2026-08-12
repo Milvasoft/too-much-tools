@@ -107,7 +107,7 @@ export default function JsonSchemaTool({ initialInput }: ToolComponentProps) {
               }`}
             >
               {validation.valid ? (
-                <span className="font-medium text-success">✓ Valid — data matches the schema.</span>
+                <span className="font-medium text-success">✓ Valid, data matches the schema.</span>
               ) : (
                 <div>
                   <p className="mb-1 font-medium text-danger">

@@ -1,5 +1,5 @@
 /**
- * Digests via the Web Crypto API (SubtleCrypto) — fully local, no libraries.
+ * Digests via the Web Crypto API (SubtleCrypto), fully local, no libraries.
  * MD5 is intentionally unavailable: SubtleCrypto does not provide it and it is
  * cryptographically broken; we surface only SHA family + HMAC.
  */

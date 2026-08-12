@@ -27,14 +27,13 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={cycle}
-      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-foreground-muted transition-colors hover:bg-surface-secondary hover:text-foreground"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-foreground-muted transition-colors hover:bg-surface-secondary hover:text-foreground"
       aria-label={`Theme: ${LABEL[theme]}. Click to change.`}
       title={`Theme: ${LABEL[theme]}`}
     >
-      <span aria-hidden className="text-sm leading-none">
+      <span aria-hidden className="text-base leading-none">
         {ICON[theme]}
       </span>
-      <span className="hidden sm:inline">{LABEL[theme]}</span>
     </button>
   );
 }

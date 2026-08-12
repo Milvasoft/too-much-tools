@@ -3,7 +3,7 @@ import { aesDecrypt, aesEncrypt } from "./logic";
 
 describe("aes", () => {
   it("round-trips text", async () => {
-    const secret = "the quick brown fox — 世界 😀";
+    const secret = "the quick brown fox, 世界 😀";
     const blob = await aesEncrypt(secret, "hunter2");
     expect(blob).not.toContain(secret);
     expect(await aesDecrypt(blob, "hunter2")).toBe(secret);

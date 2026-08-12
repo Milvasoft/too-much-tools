@@ -4,7 +4,7 @@ export default defineTool({
   id: "datetime-playground",
   name: "DateTime Playground",
   description:
-    "Explore dates: add/subtract, ISO week, day-of-year, leap year and diffs — locally.",
+    "Explore dates: add/subtract, ISO week, day-of-year, leap year and diffs, locally.",
   category: "datetime",
   keywords: [
     "datetime",

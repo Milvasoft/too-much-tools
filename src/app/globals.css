@@ -2,7 +2,7 @@
 
 /*
  * Design tokens. Hierarchy comes from typography, spacing, borders and
- * elevation — plus ONE accent color. No gradients, no purple, no decorative
+ * elevation, plus ONE accent color. No gradients, no purple, no decorative
  * colors. Both themes are authored here from the start; nothing is "patched in"
  * later. Components must reference these semantic tokens, never raw hex values.
  */

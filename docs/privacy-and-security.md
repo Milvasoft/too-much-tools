@@ -1,7 +1,7 @@
 # Privacy & Security
 
 Privacy is a **product feature**, not just a policy. These rules are how the
-promise is kept — treat them as non-negotiable when reviewing or writing code.
+promise is kept, treat them as non-negotiable when reviewing or writing code.
 
 ## The local-first guarantee
 
@@ -14,7 +14,7 @@ For any tool marked `execution: "local"`, its input must **never**:
 - be placed in a URL (query string, hash, or path).
 
 Local execution is the default. Only mark a tool `server`/`hybrid` if it truly
-cannot run in the browser — and say so clearly in the UI (the `ExecutionBadge`
+cannot run in the browser, and say so clearly in the UI (the `ExecutionBadge`
 does this from metadata).
 
 Before adding server logic, ask: *can this safely run in the browser instead?*

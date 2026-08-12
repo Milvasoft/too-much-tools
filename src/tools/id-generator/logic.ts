@@ -1,5 +1,5 @@
 /**
- * Local ID generation. Uses the platform CSPRNG (crypto.getRandomValues) — no
+ * Local ID generation. Uses the platform CSPRNG (crypto.getRandomValues), no
  * network, no third party. UUID v7 and ULID are implemented here because they
  * are small and avoid extra dependencies.
  */

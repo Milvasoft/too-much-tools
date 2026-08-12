@@ -1,25 +1,25 @@
 # Web Workers
 
-Some tools receive large inputs — big JSON, large text diffs, CSV files, image
+Some tools receive large inputs, big JSON, large text diffs, CSV files, image
 work, expensive regex. Running those on the main thread freezes the UI. The
 `lib/worker` helpers let a tool offload its **pure logic** to a dedicated Web
 Worker.
 
 **Rule of thumb:** only use a worker when the input can be large. Spinning up a
-worker for a few bytes is wasteful — keep tiny transforms on the main thread.
+worker for a few bytes is wasteful, keep tiny transforms on the main thread.
 
 ## The helpers
 
 [`src/lib/worker/workerClient.ts`](../src/lib/worker/workerClient.ts) provides:
 
-- `WorkerClient<Req, Res>` — a request/response wrapper around a `Worker` with
+- `WorkerClient<Req, Res>`, a request/response wrapper around a `Worker` with
   promise-based `call()` and `terminate()`.
-- `handleWorkerMessages<Req, Res>(handler)` — used **inside** the worker module
+- `handleWorkerMessages<Req, Res>(handler)`, used **inside** the worker module
   to implement the message protocol.
 
 ## Wiring a worker into a tool
 
-### 1. `worker.ts` — runs the pure logic off-thread
+### 1. `worker.ts`, runs the pure logic off-thread
 
 ```ts
 import { handleWorkerMessages } from "@/lib/worker/workerClient";
@@ -30,10 +30,10 @@ handleWorkerMessages<DiffRequest, DiffResult>((req) =>
 );
 ```
 
-The worker imports the same `logic.ts` the component uses — one implementation,
+The worker imports the same `logic.ts` the component uses, one implementation,
 tested once.
 
-### 2. In the component — call it above a threshold, with a fallback
+### 2. In the component, call it above a threshold, with a fallback
 
 ```tsx
 const WORKER_THRESHOLD = 40_000; // chars
@@ -96,7 +96,7 @@ offload automatically. The worker handles a `BiConverterRequest` (`{ dir, input 
 ## Reference implementation
 
 See `src/tools/sql-formatter/` (hook + `worker.ts`) and `src/tools/text-compare/`
-(manual `WorkerClient`) — both share `logic.ts` between the worker and the
+(manual `WorkerClient`), both share `logic.ts` between the worker and the
 main-thread fallback.
 
 ## Why this shape

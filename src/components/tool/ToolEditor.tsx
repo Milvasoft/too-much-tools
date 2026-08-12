@@ -30,7 +30,7 @@ export interface ToolEditorProps {
 }
 
 /**
- * The shared editor surface for every tool — a CodeMirror 6 instance with
+ * The shared editor surface for every tool, a CodeMirror 6 instance with
  * theme-adaptive syntax highlighting, line numbers, code folding and in-editor
  * search (Ctrl/⌘F). It keeps a stable, tool-agnostic API (label, value,
  * onChange, actions, footer…) so tools don't touch CodeMirror directly, and it

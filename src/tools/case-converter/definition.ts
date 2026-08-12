@@ -4,7 +4,7 @@ export default defineTool({
   id: "case-converter",
   name: "Case Converter",
   description:
-    "Convert text between camelCase, snake_case, kebab-case, PascalCase and more — locally.",
+    "Convert text between camelCase, snake_case, kebab-case, PascalCase and more, locally.",
   category: "text",
   keywords: [
     "case",

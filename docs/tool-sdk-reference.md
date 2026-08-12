@@ -30,7 +30,7 @@ import { defineTool } from "@/lib/tool-sdk";
 export default defineTool({ /* … */ });
 ```
 
-## `ToolExecution` — the privacy contract
+## `ToolExecution`, the privacy contract
 
 | Value    | Meaning                                                  |
 | -------- | -------------------------------------------------------- |
@@ -38,7 +38,7 @@ export default defineTool({ /* … */ });
 | `server` | Requires server processing.                              |
 | `hybrid` | Primarily local; may optionally use the server.          |
 
-This value drives `ExecutionBadge` — the privacy indicator on cards and tool
+This value drives `ExecutionBadge`, the privacy indicator on cards and tool
 pages. There is **no** hand-written privacy text per page; change the metadata
 and the badge follows. See [Privacy & Security](./privacy-and-security.md).
 
@@ -66,7 +66,7 @@ interface ToolComponentProps {
 
 ## `ToolEntry`
 
-What the registry stores — light metadata plus a lazy loader for the (heavy)
+What the registry stores, light metadata plus a lazy loader for the (heavy)
 component:
 
 ```ts
@@ -95,7 +95,7 @@ is the homepage display order.
 | `images`   | Images              |
 | `web`      | Web                 |
 
-## Registry API — `src/lib/registry`
+## Registry API, `src/lib/registry`
 
 Common helpers you'll use from components:
 

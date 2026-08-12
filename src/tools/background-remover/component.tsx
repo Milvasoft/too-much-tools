@@ -150,7 +150,7 @@ export default function BackgroundRemoverTool(_props: ToolComponentProps) {
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <figure className="overflow-hidden rounded-lg border border-border bg-surface">
               <figcaption className="border-b border-border bg-surface-secondary px-3 py-1.5 text-xs text-foreground-muted">
-                Original — click to pick color
+                Original, click to pick color
               </figcaption>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

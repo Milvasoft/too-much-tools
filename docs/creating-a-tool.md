@@ -22,7 +22,7 @@ This scaffolds `src/tools/url-encode/` with `definition.ts`, `logic.ts`,
 
 ## The four files
 
-### 1. `definition.ts` — metadata
+### 1. `definition.ts`, metadata
 
 Keep this light: **no heavy imports, no React component**. The registry imports
 every definition eagerly for search, categories and the command palette.
@@ -33,7 +33,7 @@ import { defineTool } from "@/lib/tool-sdk";
 export default defineTool({
   id: "url-encode",              // URL-safe id; also the route /tools/url-encode
   name: "URL Encode / Decode",
-  description: "Percent-encode or decode text and URLs — all local.",
+  description: "Percent-encode or decode text and URLs, all local.",
   category: "web",
   keywords: ["url", "encode", "decode", "percent", "uri", "querystring"],
   execution: "local",            // "local" | "server" | "hybrid"
@@ -43,10 +43,10 @@ export default defineTool({
 });
 ```
 
-Good keywords matter — they power search. Add aliases users might type
+Good keywords matter, they power search. Add aliases users might type
 (`token` → JWT decoder, `env`/`appsettings` → the env-var converter).
 
-### 2. `logic.ts` — pure functions
+### 2. `logic.ts`, pure functions
 
 All real work lives here as pure, framework-free functions. This is what gets
 unit-tested, what a Web Worker can run, and what tool chaining could reuse.
@@ -66,7 +66,7 @@ No DOM access, no React, no side effects. If you need the browser (e.g.
 the component. See how `markdown-viewer` sanitizes in the component, not the
 logic.
 
-### 3. `logic.test.ts` — tests
+### 3. `logic.test.ts`, tests
 
 Every non-trivial tool needs tests, including edge cases (empty input, Unicode,
 malformed input). Test **behavior**, not implementation details.
@@ -85,18 +85,18 @@ describe("url-encode", () => {
 
 Run with `pnpm test`.
 
-### 4. `component.tsx` — the UI
+### 4. `component.tsx`, the UI
 
 A Client Component (`"use client"`) with a **default export**. It receives
-`ToolComponentProps` (`{ initialInput?: string }`) — that's how a Send-To seeds
+`ToolComponentProps` (`{ initialInput?: string }`), that's how a Send-To seeds
 the tool. Treat `initialInput` as ephemeral; never persist it.
 
 Reuse the shared building blocks instead of rolling your own:
 
-- `ToolEditor` — the editor surface (line numbers, monospace, font-size pref).
-- `ConverterLayout` — two-column input/output for converters.
-- `Button`, `CopyButton`, `FavoriteButton` — actions.
-- `SendToMenu` — the Send-To dropdown (only needs your definition + output).
+- `ToolEditor`, the editor surface (line numbers, monospace, font-size pref).
+- `ConverterLayout`, two-column input/output for converters.
+- `Button`, `CopyButton`, `FavoriteButton`, actions.
+- `SendToMenu`, the Send-To dropdown (only needs your definition + output).
 
 ```tsx
 "use client";
@@ -140,7 +140,7 @@ export default function UrlEncodeTool({ initialInput }: ToolComponentProps) {
 ```
 
 Use theme tokens for styling (`text-foreground`, `bg-surface`, `border-border`,
-`text-accent`) — never hardcoded hex colors. See the
+`text-accent`), never hardcoded hex colors. See the
 [Design System](./design-system.md).
 
 ## Register it (if you didn't use the generator)
@@ -156,7 +156,7 @@ export const TOOL_ENTRIES: ToolEntry[] = [
 ];
 ```
 
-The `load` thunk **must** be a dynamic `import()` — that's what code-splits the
+The `load` thunk **must** be a dynamic `import()`, that's what code-splits the
 tool.
 
 ## Heavy tools: add a Web Worker

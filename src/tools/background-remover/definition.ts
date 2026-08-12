@@ -4,7 +4,7 @@ export default defineTool({
   id: "background-remover",
   name: "Background Remover (color)",
   description:
-    "Make a solid/near-solid background transparent by color, with tolerance and soft edges — locally.",
+    "Make a solid/near-solid background transparent by color, with tolerance and soft edges, locally.",
   category: "images",
   keywords: [
     "background",

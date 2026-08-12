@@ -4,7 +4,7 @@ export default defineTool({
   id: "binary-text",
   name: "Binary ↔ Text",
   description:
-    "Convert text to 8-bit binary and back, UTF-8 aware — entirely local.",
+    "Convert text to 8-bit binary and back, UTF-8 aware, entirely local.",
   category: "encoding",
   keywords: [
     "binary",

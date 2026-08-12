@@ -38,7 +38,7 @@ export interface BiConverterProps {
 /**
  * Generic two-way converter UI shared by JSON↔YAML/XML/CSV and similar tools.
  * Handles direction toggle, live conversion with error capture, swap, copy and
- * Send-To — so each converter tool only supplies its pure forward/backward
+ * Send-To, so each converter tool only supplies its pure forward/backward
  * functions and labels.
  */
 export function BiConverter({

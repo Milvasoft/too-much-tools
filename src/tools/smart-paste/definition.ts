@@ -4,7 +4,7 @@ export default defineTool({
   id: "smart-paste",
   name: "Smart Paste",
   description:
-    "Paste anything — it detects the format (JWT, JSON, SQL, XML…) and sends it to the right tool.",
+    "Paste anything, it detects the format (JWT, JSON, SQL, XML…) and sends it to the right tool.",
   category: "devutils",
   keywords: [
     "smart",

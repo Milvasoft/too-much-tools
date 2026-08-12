@@ -4,7 +4,7 @@ export default defineTool({
   id: "http-mime",
   name: "HTTP Status & MIME Lookup",
   description:
-    "Look up HTTP status codes and MIME types with quick search — all local reference.",
+    "Look up HTTP status codes and MIME types with quick search, all local reference.",
   category: "web",
   keywords: [
     "http",

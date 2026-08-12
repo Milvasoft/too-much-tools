@@ -4,7 +4,7 @@ export default defineTool({
   id: "unicode-inspector",
   name: "ASCII / Unicode Inspector",
   description:
-    "Inspect each character: code point, UTF-8/UTF-16 bytes and HTML entity — locally.",
+    "Inspect each character: code point, UTF-8/UTF-16 bytes and HTML entity, locally.",
   category: "devutils",
   keywords: [
     "unicode",

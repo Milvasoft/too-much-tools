@@ -2,7 +2,7 @@
 
 The product should feel like a serious developer utility, not a marketing site.
 Visual hierarchy comes from typography, spacing, borders, elevation and **one**
-accent color — not from many decorative colors.
+accent color, not from many decorative colors.
 
 ## Design constraints
 
@@ -49,7 +49,7 @@ These are mapped to Tailwind utilities via `@theme inline`, so you write
 ```
 
 Never hardcode hex values in components when a semantic token exists. Tool-specific
-UI must reuse the shared theme — no tool defines its own palette.
+UI must reuse the shared theme, no tool defines its own palette.
 
 ## Theming mechanics
 

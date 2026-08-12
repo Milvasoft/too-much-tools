@@ -29,7 +29,7 @@ export function alphaForDistance(dist: number, tolerance: number, feather: numbe
   return Math.round(((dist - tolerance) / feather) * 255);
 }
 
-/** Average of the four corner pixels — a good guess for the background color. */
+/** Average of the four corner pixels, a good guess for the background color. */
 export function autoDetectBackground(
   data: Uint8ClampedArray,
   width: number,

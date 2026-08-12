@@ -104,7 +104,7 @@ export default function AesTool({ initialInput }: ToolComponentProps) {
       />
       <p className="mt-2 text-[11px] text-foreground-subtle">
         AES-256-GCM, key derived with PBKDF2 (100k iterations). Encrypted locally;
-        keep your passphrase safe — it cannot be recovered.
+        keep your passphrase safe, it cannot be recovered.
       </p>
     </div>
   );

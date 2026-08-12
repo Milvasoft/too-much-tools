@@ -16,7 +16,7 @@ export function normalizeRows(jsonText: string): Record<string, unknown>[] {
   return rows as Record<string, unknown>[];
 }
 
-/** Ordered union of keys across all rows — the spreadsheet's columns. */
+/** Ordered union of keys across all rows, the spreadsheet's columns. */
 export function columnsOf(rows: Record<string, unknown>[]): string[] {
   const cols: string[] = [];
   for (const row of rows) {

@@ -1,5 +1,5 @@
 /**
- * ASCII reference data (0–127). Pure and local — the table is generated once
+ * ASCII reference data (0–127). Pure and local, the table is generated once
  * and filtered client-side.
  */
 

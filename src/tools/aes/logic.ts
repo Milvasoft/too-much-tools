@@ -1,7 +1,7 @@
 /**
  * AES-256-GCM with a passphrase, via Web Crypto. The key is derived with
  * PBKDF2 (SHA-256). Output is Base64 of `salt(16) | iv(12) | ciphertext`, so
- * decryption is self-contained. Fully local — nothing is transmitted.
+ * decryption is self-contained. Fully local, nothing is transmitted.
  */
 
 const ITERATIONS = 100_000;
@@ -68,6 +68,6 @@ export async function aesDecrypt(payload: string, password: string): Promise<str
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bs(iv) }, key, bs(ct));
     return dec.decode(pt);
   } catch {
-    throw new Error("Decryption failed — wrong passphrase or corrupted data.");
+    throw new Error("Decryption failed, wrong passphrase or corrupted data.");
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Decodes (does NOT verify) a JWT locally. Signature verification requires the
- * secret/public key and is intentionally out of scope here — the UI must not
+ * secret/public key and is intentionally out of scope here, the UI must not
  * imply the token is trusted, only decoded.
  */
 

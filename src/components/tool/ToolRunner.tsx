@@ -13,7 +13,7 @@ import { ToolErrorBoundary } from "./ToolErrorBoundary";
  * the tool's component so its code (and heavy libs) are only downloaded when the
  * tool is actually opened.
  *
- * Takes only the tool id (a serializable string) — the registry, including the
+ * Takes only the tool id (a serializable string), the registry, including the
  * `load` thunks, is resolved on the client. Functions cannot be passed across
  * the server/client boundary.
  */

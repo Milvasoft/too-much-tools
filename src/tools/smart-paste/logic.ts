@@ -1,5 +1,5 @@
 /**
- * Heuristic content detection — no AI, no network. Given pasted text, guess
+ * Heuristic content detection, no AI, no network. Given pasted text, guess
  * what it is and which tools can handle it. Pure and testable; the component
  * resolves tool ids to names and wires up navigation.
  */

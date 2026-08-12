@@ -4,7 +4,7 @@ export default defineTool({
   id: "timestamp",
   name: "Timestamp & Time Zone Converter",
   description:
-    "Convert Unix timestamps and dates across UTC, local and world time zones — locally.",
+    "Convert Unix timestamps and dates across UTC, local and world time zones, locally.",
   category: "datetime",
   keywords: [
     "timestamp",

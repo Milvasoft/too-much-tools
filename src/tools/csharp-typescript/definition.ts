@@ -4,7 +4,7 @@ export default defineTool({
   id: "csharp-typescript",
   name: "C# ↔ TypeScript",
   description:
-    "Generate TypeScript interfaces from C# models and C# classes from TypeScript — locally.",
+    "Generate TypeScript interfaces from C# models and C# classes from TypeScript, locally.",
   category: "dotnet",
   keywords: [
     "csharp",

@@ -4,7 +4,7 @@ export default defineTool({
   id: "config-validator",
   name: "Config Validator",
   description:
-    "Validate YAML, Docker Compose and Kubernetes manifests for structure and common mistakes — locally.",
+    "Validate YAML, Docker Compose and Kubernetes manifests for structure and common mistakes, locally.",
   category: "web",
   keywords: [
     "yaml",

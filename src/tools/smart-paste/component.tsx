@@ -51,13 +51,13 @@ export default function SmartPasteTool({ initialInput }: ToolComponentProps) {
       <div className="mt-4">
         {!input.trim() ? (
           <p className="text-sm text-foreground-subtle">
-            Paste something above and it&apos;ll be identified automatically —
+            Paste something above and it&apos;ll be identified automatically,
             then jump straight to the right tool.
           </p>
         ) : detections.length === 0 ? (
           <div className="rounded-lg border border-border bg-surface p-4">
             <p className="text-sm text-foreground">
-              Couldn&apos;t recognize the format — treat it as plain text:
+              Couldn&apos;t recognize the format, treat it as plain text:
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {FALLBACK_TOOLS.map((id) => (

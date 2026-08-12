@@ -4,7 +4,7 @@ export default defineTool({
   id: "number-base",
   name: "Number Base Converter",
   description:
-    "Convert integers between hex, decimal, binary, octal and any base (2–36) — locally.",
+    "Convert integers between hex, decimal, binary, octal and any base (2–36), locally.",
   category: "devutils",
   keywords: [
     "base",

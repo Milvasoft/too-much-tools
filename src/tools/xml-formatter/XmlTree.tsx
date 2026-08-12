@@ -29,7 +29,7 @@ function TreeNode({ node, depth }: { node: XmlNode; depth: number }) {
 
   const attrs = node.attributes;
   const children = node.children;
-  // A single text child renders inline (<tag>value</tag>) — cleaner than nesting.
+  // A single text child renders inline (<tag>value</tag>), cleaner than nesting.
   const inlineText =
     children.length === 1 && children[0].type === "text"
       ? children[0].text

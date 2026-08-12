@@ -6,7 +6,7 @@ marked.setOptions({
 });
 
 /**
- * Convert Markdown to an HTML string. This output is UNSANITIZED — callers that
+ * Convert Markdown to an HTML string. This output is UNSANITIZED, callers that
  * inject it into the DOM must sanitize first (the component uses DOMPurify).
  * Kept pure/sync so it is easy to unit test in Node.
  */

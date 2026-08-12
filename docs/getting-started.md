@@ -77,10 +77,10 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm build
 
 ## Toolchain notes
 
-- **Next.js 16** — `next lint` was removed, so the `lint` script uses the ESLint
+- **Next.js 16**, `next lint` was removed, so the `lint` script uses the ESLint
   CLI directly. `eslint-config-next` v16 ships a flat config that
   `eslint.config.mjs` spreads.
-- **Vitest 4** — requires Vite 6+, so `vite` is an explicit dev dependency.
+- **Vitest 4**, requires Vite 6+, so `vite` is an explicit dev dependency.
 - A couple of Next 16's newest `react-hooks` rules are relaxed on purpose; see
   the comment in `eslint.config.mjs` for why.
 

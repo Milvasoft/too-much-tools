@@ -12,7 +12,7 @@ export default function HomePage() {
           {SITE.name}
         </h1>
         <p className="mt-1 text-sm text-foreground-muted">
-          {SITE.tagline} {count} tools, running locally in your browser — your
+          {SITE.tagline} {count} tools, running locally in your browser, your
           data never leaves your device.
         </p>
       </div>
