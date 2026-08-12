@@ -18,4 +18,22 @@ describe("yaml-toml", () => {
   it("rejects a non-mapping YAML root", () => {
     expect(() => yamlToToml("- 1\n- 2\n")).toThrow();
   });
+
+  it("rejects a scalar or null YAML root", () => {
+    expect(() => yamlToToml("just text")).toThrow();
+    expect(() => yamlToToml("~")).toThrow();
+    expect(() => yamlToToml("")).toThrow();
+  });
+
+  it("throws on malformed YAML", () => {
+    expect(() => yamlToToml("key: [unclosed")).toThrow();
+  });
+
+  it("throws on malformed TOML", () => {
+    expect(() => tomlToYaml("key = [")).toThrow();
+  });
+
+  it("converts an empty TOML document to an empty YAML mapping", () => {
+    expect(load(tomlToYaml(""))).toEqual({});
+  });
 });

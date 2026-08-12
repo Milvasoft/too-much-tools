@@ -32,4 +32,45 @@ describe("math-evaluator", () => {
     expect(() => ev("2 3")).toThrow();
     expect(() => ev("")).toThrow();
   });
+
+  it("throws on whitespace-only input", () => {
+    expect(() => ev("   ")).toThrow();
+  });
+
+  it("throws on unbalanced parentheses", () => {
+    expect(() => ev("(1 + 2")).toThrow();
+    expect(() => ev("1 + 2)")).toThrow();
+    expect(() => ev("()")).toThrow();
+  });
+
+  it("does not evaluate arbitrary JavaScript for unknown/global-looking names", () => {
+    expect(() => ev("process")).toThrow();
+    expect(() => ev('[]["filter"]')).toThrow();
+    expect(() => ev("eval(1)")).toThrow();
+    expect(() => ev("this")).toThrow();
+    expect(() => ev("toString()")).toThrow();
+    expect(() => ev("hasOwnProperty()")).toThrow();
+  });
+
+  it("division and modulo by zero follow IEEE 754 rather than throwing", () => {
+    expect(ev("1 / 0")).toBe(Infinity);
+    expect(ev("-1 / 0")).toBe(-Infinity);
+    expect(Number.isNaN(ev("0 % 0"))).toBe(true);
+  });
+
+  it("collapses repeated unary operators", () => {
+    expect(ev("--5")).toBe(5);
+    expect(ev("-+-5")).toBe(5);
+  });
+
+  it("evaluates the e, tau, and phi constants", () => {
+    expect(ev("e")).toBeCloseTo(Math.E);
+    expect(ev("tau")).toBeCloseTo(Math.PI * 2);
+    expect(ev("phi")).toBeCloseTo((1 + Math.sqrt(5)) / 2);
+  });
+
+  it("rejects trailing input after a complete expression", () => {
+    expect(() => ev("(1)(2)")).toThrow();
+    expect(() => ev("1 2")).toThrow();
+  });
 });

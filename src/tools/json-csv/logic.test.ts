@@ -32,4 +32,36 @@ describe("json-csv", () => {
     const original = '[{"id":1,"name":"Ada"},{"id":2,"name":"Grace"}]';
     expect(JSON.parse(csvToJson(jsonToCsv(original)))).toEqual(JSON.parse(original));
   });
+
+  it("wraps a single JSON object as one CSV row", () => {
+    expect(jsonToCsv('{"a":1,"b":"x"}')).toBe("a,b\n1,x");
+  });
+
+  it("returns an empty string for an empty array", () => {
+    expect(jsonToCsv("[]")).toBe("");
+  });
+
+  it("uses a single 'value' column for an array of primitives", () => {
+    expect(jsonToCsv("[1,2,3]")).toBe("value\n1\n2\n3");
+  });
+
+  it("fills missing trailing fields as empty when a row is shorter than the header", () => {
+    const json = JSON.parse(csvToJson("a,b,c\n1,2"));
+    expect(json).toEqual([{ a: 1, b: 2, c: "" }]);
+  });
+
+  it("ignores extra fields beyond the header on a ragged row", () => {
+    const json = JSON.parse(csvToJson("a,b\n1,2,3,4"));
+    expect(json).toEqual([{ a: 1, b: 2 }]);
+  });
+
+  it("handles a single-column CSV", () => {
+    const json = JSON.parse(csvToJson("name\nAda\nGrace"));
+    expect(json).toEqual([{ name: "Ada" }, { name: "Grace" }]);
+  });
+
+  it("returns an empty array for empty/whitespace CSV input", () => {
+    expect(csvToJson("")).toBe("[]");
+    expect(csvToJson("   ")).toBe("[]");
+  });
 });

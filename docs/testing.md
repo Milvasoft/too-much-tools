@@ -63,6 +63,18 @@ coverage should be. Browser-only APIs (e.g. `DOMPurify`, `crypto`,
 `Worker`) belong in the component and are exercised in the app, not in the Node
 logic tests.
 
+### Tools with no `logic.ts`
+
+A handful of tools have no extractable pure logic, because the work _is_ the
+browser API (canvas, the File API, `navigator`, `contenteditable`):
+
+`qr-generator`, `barcode-generator`, `base64-image`, `image-compressor`,
+`csv-viewer`, `device-information`, `html-wysiwyg-editor`
+
+For these the E2E specs are the coverage, not an extra on top of it, see
+`tests/tools-images.spec.ts` and `tests/tools-data.spec.ts`. If you change one
+of these components the unit suite will tell you nothing, run `pnpm test:e2e`.
+
 ## End-to-end tests (Playwright)
 
 E2E specs live in `tests/*.spec.ts` and drive a real browser against a locally
@@ -75,6 +87,9 @@ served build. Coverage:
   ~44 pages load without hitting the error boundary or not-found.
 - **Send To** end-to-end: output flows into a compatible tool, and incompatible
   destinations are not offered.
+- **Tool page content** (`tool-page.spec.ts`): the server-rendered prose,
+  related-tool links, category breadcrumb and the JSON-LD graph. The tool UI is
+  client-only, so nothing else would fail if that content silently vanished.
 
 ```bash
 # first time: download the browser

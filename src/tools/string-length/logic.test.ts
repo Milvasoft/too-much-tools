@@ -33,4 +33,37 @@ describe("computeTextStats", () => {
   it("counts sentences", () => {
     expect(computeTextStats("One. Two! Three?").sentences).toBe(3);
   });
+
+  it("counts text without terminal punctuation as zero sentences", () => {
+    expect(computeTextStats("Hello world").sentences).toBe(0);
+  });
+
+  it("treats whitespace-only input as one blank line with no words", () => {
+    const s = computeTextStats("   ");
+    expect(s.words).toBe(0);
+    expect(s.lines).toBe(1);
+    expect(s.characters).toBe(3);
+    expect(s.charactersNoSpaces).toBe(0);
+  });
+
+  it("does not merge combining marks into a single code point", () => {
+    // "e" + combining acute accent (U+0301) is two code points, not the
+    // precomposed "é" — this function counts code points, not graphemes.
+    const combining = "é";
+    const s = computeTextStats(combining);
+    expect(s.characters).toBe(2);
+    expect(s.utf16).toBe(2);
+    expect(s.bytes).toBe(3); // 'e' (1 byte) + U+0301 (2 bytes in UTF-8)
+  });
+
+  it("counts an empty line for each newline-delimited segment, including a trailing newline", () => {
+    expect(computeTextStats("a\nb\n").lines).toBe(3);
+  });
+
+  it("counts a lone astral character as one code point but two UTF-16 units", () => {
+    const s = computeTextStats("𝕊");
+    expect(s.characters).toBe(1);
+    expect(s.utf16).toBe(2);
+    expect(s.bytes).toBe(4);
+  });
 });

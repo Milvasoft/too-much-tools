@@ -12,10 +12,7 @@ const DOC = JSON.stringify({
 
 describe("jsonpath", () => {
   it("selects nested array values", () => {
-    expect(queryJsonPath(DOC, "$.store.book[*].author").values).toEqual([
-      "Ada",
-      "Grace",
-    ]);
+    expect(queryJsonPath(DOC, "$.store.book[*].author").values).toEqual(["Ada", "Grace"]);
   });
 
   it("supports filters", () => {
@@ -32,5 +29,31 @@ describe("jsonpath", () => {
 
   it("returns empty for no match", () => {
     expect(queryJsonPath(DOC, "$.nope").values).toEqual([]);
+  });
+
+  it("returns empty for a whitespace-only path", () => {
+    expect(queryJsonPath(DOC, "   ")).toEqual({ values: [], paths: [] });
+  });
+
+  it("returns the whole document for the root path", () => {
+    expect(queryJsonPath(DOC, "$").values).toEqual([JSON.parse(DOC)]);
+  });
+
+  it("returns empty for an empty JSON object", () => {
+    expect(queryJsonPath("{}", "$.*").values).toEqual([]);
+  });
+
+  it("finds every match with recursive descent, values and paths aligned", () => {
+    const r = queryJsonPath(DOC, "$..author");
+    expect(r.values).toEqual(["Ada", "Grace"]);
+    expect(r.paths).toHaveLength(r.values.length);
+  });
+
+  it("throws for malformed JSON input", () => {
+    expect(() => queryJsonPath("{not valid json", "$.a")).toThrow();
+  });
+
+  it("throws for a syntactically invalid JSONPath filter expression", () => {
+    expect(() => queryJsonPath(DOC, "$..[?(@.price==)]")).toThrow();
   });
 });

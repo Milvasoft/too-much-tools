@@ -21,4 +21,41 @@ describe("text-to-unicode", () => {
     expect(decodeUnicode(encodeUnicode(s, "js"))).toBe(s);
     expect(decodeUnicode(encodeUnicode(s, "es6"))).toBe(s);
   });
+
+  it("defaults to the js format when none is given", () => {
+    expect(encodeUnicode("A")).toBe("\\u0041");
+  });
+
+  it("encodes an astral character (surrogate pair) as two \\u escapes in js format", () => {
+    // "js" format walks UTF-16 code units, so an emoji outside the BMP is
+    // split into its surrogate pair, unlike the code-point-aware formats.
+    expect(encodeUnicode("😀", "js")).toBe("\\ud83d\\ude00");
+    expect(encodeUnicode("😀", "es6")).toBe("\\u{1f600}");
+  });
+
+  it("joins html-format escapes with no separator, unlike u+", () => {
+    expect(encodeUnicode("AB", "html")).toBe("&#x41;&#x42;");
+    expect(encodeUnicode("AB", "u+")).toBe("U+0041 U+0042");
+  });
+
+  it("round-trips a combining mark through the es6 format", () => {
+    const s = "é"; // "e" + combining acute accent, two separate code points
+    expect(decodeUnicode(encodeUnicode(s, "es6"))).toBe(s);
+  });
+
+  it("leaves text with no recognized escapes unchanged", () => {
+    expect(decodeUnicode("hello world")).toBe("hello world");
+    expect(decodeUnicode("")).toBe("");
+  });
+
+  it("leaves a malformed/incomplete escape sequence untouched", () => {
+    // Only 2 hex digits after \\u: doesn't match the required 4-digit \\uXXXX form.
+    expect(decodeUnicode("\\u12 hi")).toBe("\\u12 hi");
+  });
+
+  it("decodes a mix of different escape formats in a single string", () => {
+    // The U+XXXX pattern also swallows one trailing whitespace character, so
+    // the space between "U+0042" and "&#x43;" is consumed by that match.
+    expect(decodeUnicode("\\u0041 U+0042 &#x43;")).toBe("A BC");
+  });
 });
