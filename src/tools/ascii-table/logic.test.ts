@@ -30,4 +30,43 @@ describe("ascii-table", () => {
   it("returns the full table for an empty query", () => {
     expect(filterAscii("")).toHaveLength(128);
   });
+
+  it("treats a whitespace-only query as empty", () => {
+    expect(filterAscii("   ")).toHaveLength(128);
+  });
+
+  it("returns an empty array when nothing matches", () => {
+    expect(filterAscii("zzz notfound")).toEqual([]);
+  });
+
+  it("matches a bare digit both as a decimal code and as the printable glyph itself", () => {
+    // "6" matches dec===6 exactly, and also the glyph/name of the printable
+    // character '6' (dec 54) since name matching is substring-based.
+    const codes = filterAscii("6").map((r) => r.dec);
+    expect(codes).toContain(6);
+    expect(codes).toContain(54);
+    expect(codes).not.toContain(65);
+  });
+
+  it("marks the boundary codes correctly (space, DEL, tilde)", () => {
+    const space = ASCII_TABLE[32];
+    expect(space.printable).toBe(false);
+    expect(space.name).toBe("SP");
+
+    const tilde = ASCII_TABLE[126];
+    expect(tilde.printable).toBe(true);
+    expect(tilde.glyph).toBe("~");
+
+    const del = ASCII_TABLE[127];
+    expect(del.printable).toBe(false);
+    expect(del.name).toBe("DEL");
+    expect(del.glyph).toBe("DEL");
+  });
+
+  it("pads hex, octal and binary for low codes", () => {
+    const nul = ASCII_TABLE[0];
+    expect(nul.hex).toBe("00");
+    expect(nul.oct).toBe("000");
+    expect(nul.binary).toBe("00000000");
+  });
 });

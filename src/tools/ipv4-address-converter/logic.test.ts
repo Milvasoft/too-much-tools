@@ -27,4 +27,39 @@ describe("ipv4-address-converter", () => {
     expect(() => parseFlexible("4294967296")).toThrow();
     expect(() => parseFlexible("hello")).toThrow();
   });
+
+  it("rejects empty input", () => {
+    expect(() => parseFlexible("")).toThrow(/enter an address/i);
+    expect(() => parseFlexible("   ")).toThrow(/enter an address/i);
+  });
+
+  it("rejects a negative decimal value", () => {
+    expect(() => parseFlexible("-1")).toThrow();
+  });
+
+  it("accepts uppercase 0x/0o/0b prefixes", () => {
+    const v = parseFlexible("192.168.1.1");
+    expect(parseFlexible("0XC0A80101")).toBe(v);
+    expect(parseFlexible("0O30052000401")).toBe(v);
+  });
+
+  it("handles the all-zero boundary in every representation", () => {
+    const f = convertAddress("0");
+    expect(f.dotted).toBe("0.0.0.0");
+    expect(f.decimal).toBe("0");
+    expect(f.hex).toBe("0x00000000");
+    expect(f.octal).toBe("0o0");
+    expect(f.binary).toBe("00000000.00000000.00000000.00000000");
+    expect(f.ipv6).toBe("::ffff:0.0.0.0");
+    expect(f.ipv6Hex).toBe("::ffff:0000:0000");
+  });
+
+  it("handles the max (broadcast) boundary in every representation", () => {
+    const f = convertAddress("4294967295");
+    expect(f.dotted).toBe("255.255.255.255");
+    expect(f.hex).toBe("0xffffffff");
+    expect(f.binary).toBe("11111111.11111111.11111111.11111111");
+    expect(f.ipv6).toBe("::ffff:255.255.255.255");
+    expect(f.ipv6Hex).toBe("::ffff:ffff:ffff");
+  });
 });

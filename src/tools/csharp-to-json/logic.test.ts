@@ -95,6 +95,38 @@ describe("csharp-to-json loose mode", () => {
   it("throws when no type is present", () => {
     expect(() => csharpToJson("just some text")).toThrow();
   });
+
+  it("resolves Nullable<T> to null like T?", () => {
+    const code = `public class C { public Nullable<int> Age { get; set; } }`;
+    const json = JSON.parse(csharpToJson(code));
+    expect(json.Age).toBeNull();
+  });
+
+  it("guards against self-referencing types instead of recursing forever", () => {
+    const code = `public class Node {
+      public string Name { get; set; }
+      public Node Next { get; set; }
+    }`;
+    const json = JSON.parse(csharpToJson(code));
+    expect(json.Name).toBe("");
+    expect(json.Next).toEqual({});
+  });
+
+  it("sampleArrayItems alone fills arrays without upgrading scalars to sample values", () => {
+    const code = `public class C { public List<string> Tags { get; set; } public int Count { get; set; } }`;
+    const json = JSON.parse(csharpToJson(code, { sampleArrayItems: true }));
+    expect(json.Tags).toEqual([""]); // one element, but still the empty-default scalar
+    expect(json.Count).toBe(0); // not upgraded to a sample value
+  });
+
+  it("picks the first declared type as root when none reference each other", () => {
+    const code = `
+      public class First { public int A { get; set; } }
+      public class Second { public int B { get; set; } }
+    `;
+    const json = JSON.parse(csharpToJson(code));
+    expect(json).toEqual({ A: 0 });
+  });
 });
 
 describe("jsonToCsharp (reverse)", () => {
@@ -126,5 +158,22 @@ describe("jsonToCsharp (reverse)", () => {
 
   it("supports records", () => {
     expect(jsonToCsharp('{"a":1}', { useRecords: true })).toContain("public record Root");
+  });
+
+  it("throws on malformed JSON input", () => {
+    expect(() => jsonToCsharp("{not valid json")).toThrow();
+  });
+
+  it("throws when the JSON root is a bare scalar", () => {
+    expect(() => jsonToCsharp("5")).toThrow();
+  });
+
+  it("throws when an array contains no objects to model", () => {
+    expect(() => jsonToCsharp("[1, 2, 3]")).toThrow();
+  });
+
+  it("infers long for integers outside the 32-bit range", () => {
+    const cs = jsonToCsharp('{"big":9999999999}');
+    expect(cs).toContain("public long Big { get; set; }");
   });
 });

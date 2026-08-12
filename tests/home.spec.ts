@@ -7,10 +7,27 @@ test.describe("homepage", () => {
   test("loads and lists tools", async ({ page }) => {
     await page.goto("/");
     const main = page.getByRole("main");
-    await expect(page.getByRole("heading", { name: "Too Much Tools" })).toBeVisible();
+    // The H1 leads with the tool count rather than the brand (the brand is in
+    // the header and the <title>), so match the shape instead of a fixed number.
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /developer tools that run in your browser/i,
+      }),
+    ).toBeVisible();
     await expect(
       main.getByRole("link", { name: "JSON Viewer & Beautifier" }),
     ).toBeVisible();
+  });
+
+  test("links to every category landing page", async ({ page }) => {
+    await page.goto("/");
+    const main = page.getByRole("main");
+    // 12 categories, each linking to its own crawlable page.
+    await expect(main.locator('a[href^="/tools/category/"]')).toHaveCount(12);
+    await main.locator('a[href="/tools/category/json"]').first().click();
+    await expect(page).toHaveURL(/\/tools\/category\/json$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("search filters the tool list", async ({ page }) => {
@@ -44,9 +61,9 @@ test.describe("homepage", () => {
     const main = page.getByRole("main");
     await main.getByRole("button", { name: "SQL", exact: true }).click();
     await expect(main.getByRole("link", { name: "SQL Formatter" })).toBeVisible();
-    await expect(
-      main.getByRole("link", { name: "Base64 Encode / Decode" }),
-    ).toHaveCount(0);
+    await expect(main.getByRole("link", { name: "Base64 Encode / Decode" })).toHaveCount(
+      0,
+    );
   });
 
   test("tag chip filters the list", async ({ page }) => {

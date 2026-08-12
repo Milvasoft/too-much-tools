@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { filterMimes, filterStatuses, lookupMime, lookupStatus } from "./logic";
+import {
+  HTTP_STATUSES,
+  MIME_TYPES,
+  filterMimes,
+  filterStatuses,
+  lookupMime,
+  lookupStatus,
+} from "./logic";
 
 describe("http-mime", () => {
   it("looks up a status code", () => {
@@ -19,5 +26,33 @@ describe("http-mime", () => {
 
   it("filters mime types", () => {
     expect(filterMimes("image").every((m) => m.type.includes("image"))).toBe(true);
+  });
+
+  it("returns undefined for an unknown status or extension", () => {
+    expect(lookupStatus(999)).toBeUndefined();
+    expect(lookupMime("notareal-ext")).toBeUndefined();
+  });
+
+  it("looks up MIME types case-insensitively", () => {
+    expect(lookupMime("JSON")?.type).toBe("application/json");
+    expect(lookupMime(".YML")?.type).toBe("application/yaml");
+  });
+
+  it("returns the full lists for an empty query", () => {
+    expect(filterStatuses("")).toHaveLength(HTTP_STATUSES.length);
+    expect(filterMimes("")).toHaveLength(MIME_TYPES.length);
+  });
+
+  it("returns an empty array when nothing matches", () => {
+    expect(filterStatuses("no-such-status")).toEqual([]);
+    expect(filterMimes("no-such-mime")).toEqual([]);
+  });
+
+  it("matches extension query as a substring, not just an exact extension", () => {
+    // "js" is a substring of "json" and "mjs" too, not just the "js" extension.
+    const exts = filterMimes("js").map((m) => m.ext);
+    expect(exts).toContain("js");
+    expect(exts).toContain("json");
+    expect(exts).toContain("mjs");
   });
 });

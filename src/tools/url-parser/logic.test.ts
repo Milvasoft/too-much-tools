@@ -24,4 +24,37 @@ describe("url-parser", () => {
   it("throws on invalid URL", () => {
     expect(() => parseUrl("not a url")).toThrow();
   });
+
+  it("throws when the scheme is missing", () => {
+    expect(() => parseUrl("example.com/path")).toThrow();
+  });
+
+  it("trims surrounding whitespace before parsing", () => {
+    const p = parseUrl("  https://x.com/a  ");
+    expect(p.href).toBe("https://x.com/a");
+  });
+
+  it("returns an empty params array when there is no query string", () => {
+    const p = parseUrl("https://x.com/a");
+    expect(p.params).toEqual([]);
+    expect(p.search).toBe("");
+  });
+
+  it("punycode-encodes unicode (IDN) hostnames", () => {
+    const p = parseUrl("https://münchen.de/");
+    expect(p.hostname).toBe("xn--mnchen-3ya.de");
+  });
+
+  it("keeps empty query values", () => {
+    const p = parseUrl("https://x.com/?a=&b=2");
+    expect(p.params).toEqual([
+      { key: "a", value: "" },
+      { key: "b", value: "2" },
+    ]);
+  });
+
+  it("collapses 3+ repeated params into an ordered array in JSON", () => {
+    const json = JSON.parse(parsedToJson(parseUrl("https://x.com/?a=1&a=2&a=3")));
+    expect(json.query).toEqual({ a: ["1", "2", "3"] });
+  });
 });
