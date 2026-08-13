@@ -64,11 +64,6 @@ export default function CsharpJsonTool({ initialInput }: ToolComponentProps) {
     }
   }, [input, dir, camelCase, sampleValues, useRecords]);
 
-  const swap = () => {
-    setDir((d) => (d === "cs-to-json" ? "json-to-cs" : "cs-to-json"));
-    setInput(output || (dir === "cs-to-json" ? EXAMPLE_JSON : EXAMPLE_CS));
-  };
-
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-3">
@@ -137,16 +132,6 @@ export default function CsharpJsonTool({ initialInput }: ToolComponentProps) {
               </Button>
             }
           />
-        }
-        center={
-          <button
-            onClick={swap}
-            className="my-2 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground-muted transition-colors hover:bg-surface-secondary"
-            title="Swap direction"
-            aria-label="Swap direction"
-          >
-            ⇄
-          </button>
         }
         output={
           <ToolEditor

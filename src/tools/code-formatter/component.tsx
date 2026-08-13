@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
 import { formatCode, FORMATTER_LANGS, type FormatterLang } from "./logic";
@@ -75,7 +76,7 @@ export default function CodeFormatterTool({ initialInput }: ToolComponentProps) 
         </label>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <SplitGrid leftLabel="Input" rightLabel="Formatted">
         <ToolEditor
           label="Input"
           value={input}
@@ -99,7 +100,7 @@ export default function CodeFormatterTool({ initialInput }: ToolComponentProps) 
             </>
           }
         />
-      </div>
+      </SplitGrid>
     </div>
   );
 }

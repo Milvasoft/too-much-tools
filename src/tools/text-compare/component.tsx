@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { WorkerClient } from "@/lib/worker/workerClient";
@@ -97,10 +98,10 @@ export default function TextCompareTool({ initialInput }: ToolComponentProps) {
         )}
       </div>
 
-      <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <SplitGrid leftLabel="Original" rightLabel="Changed" className="mb-3">
         <ToolEditor label="Original" value={a} onChange={setA} minRows={10} lineNumbers />
         <ToolEditor label="Changed" value={b} onChange={setB} minRows={10} lineNumbers />
-      </div>
+      </SplitGrid>
 
       {result && result.rows.length > 0 && (
         <div className="overflow-hidden rounded-lg border border-border bg-surface">

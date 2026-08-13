@@ -70,19 +70,6 @@ export default function BinaryTextTool({ initialInput }: ToolComponentProps) {
             }
           />
         }
-        center={
-          <button
-            onClick={() => {
-              setMode((m) => (m === "encode" ? "decode" : "encode"));
-              setInput(output || input);
-            }}
-            className="my-2 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground-muted transition-colors hover:bg-surface-secondary"
-            title="Swap direction"
-            aria-label="Swap direction"
-          >
-            ⇄
-          </button>
-        }
         output={
           <ToolEditor
             label={mode === "encode" ? "Binary" : "Text"}

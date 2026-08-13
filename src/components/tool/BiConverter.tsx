@@ -111,6 +111,8 @@ export function BiConverter({
       </div>
 
       <ConverterLayout
+        leftLabel={inLabel}
+        rightLabel={outLabel}
         input={
           <ToolEditor
             label={inLabel}
@@ -121,19 +123,6 @@ export function BiConverter({
             minRows={18}
             footer={error ? <span className="text-danger">{error}</span> : undefined}
           />
-        }
-        center={
-          <button
-            onClick={() => {
-              setDir((d) => (d === "forward" ? "backward" : "forward"));
-              setInput(output || input);
-            }}
-            className="my-2 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground-muted transition-colors hover:bg-surface-secondary"
-            title="Swap direction"
-            aria-label="Swap direction"
-          >
-            ⇄
-          </button>
         }
         output={
           <ToolEditor

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
@@ -32,7 +33,7 @@ export default function MetaTagGeneratorTool(_: ToolComponentProps) {
   const output = useMemo(() => generateMetaTags(meta), [meta]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <SplitGrid leftLabel="Fields" rightLabel="Output">
       <div className="space-y-2.5">
         {FIELDS.map((f) => (
           <label key={f.key} className="flex flex-col gap-1">
@@ -62,6 +63,6 @@ export default function MetaTagGeneratorTool(_: ToolComponentProps) {
           </>
         }
       />
-    </div>
+    </SplitGrid>
   );
 }

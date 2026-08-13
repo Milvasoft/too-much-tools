@@ -1,35 +1,36 @@
 "use client";
 
-import { cn } from "@/components/ui/cn";
+import { ResizableSplit } from "@/components/tool/ResizableSplit";
 
 /**
- * Two-column input/output layout used by converter-style tools. Collapses to a
- * single vertical column on small screens. The optional center rail is for a
- * convert action / direction toggle.
+ * Two-column input/output layout used by converter-style tools. Panes can be
+ * resized by dragging the divider and each collapsed to a strip; on small
+ * screens they stack. The optional center rail hosts a convert action /
+ * direction toggle. Labels are used on the collapsed strips.
  */
 export function ConverterLayout({
   input,
   output,
   center,
+  leftLabel = "Input",
+  rightLabel = "Output",
   className,
 }: {
   input: React.ReactNode;
   output: React.ReactNode;
   center?: React.ReactNode;
+  leftLabel?: string;
+  rightLabel?: string;
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[1fr_auto_1fr]",
-        className,
-      )}
-    >
-      <div className="flex min-w-0 flex-col">{input}</div>
-      <div className="flex items-center justify-center lg:flex-col">
-        {center}
-      </div>
-      <div className="flex min-w-0 flex-col">{output}</div>
-    </div>
+    <ResizableSplit
+      className={className}
+      left={input}
+      right={output}
+      center={center}
+      leftLabel={leftLabel}
+      rightLabel={rightLabel}
+    />
   );
 }

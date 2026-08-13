@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -56,7 +57,7 @@ export default function UrlParserTool({ initialInput }: ToolComponentProps) {
       {error && <p className="text-sm text-danger">{error}</p>}
 
       {parsed && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
+        <SplitGrid leftLabel="Components" rightLabel="Details">
           <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <div className="border-b border-border bg-surface-secondary px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
               Components
@@ -100,7 +101,7 @@ export default function UrlParserTool({ initialInput }: ToolComponentProps) {
               </div>
             )}
           </div>
-        </div>
+        </SplitGrid>
       )}
 
       {parsed && (

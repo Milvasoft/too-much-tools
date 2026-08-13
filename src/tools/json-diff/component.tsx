@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import { useWorkerTransform } from "@/lib/worker/useWorkerTransform";
 import { diffJson, type ChangeType, type JsonDiffResult } from "./logic";
 
@@ -44,10 +45,10 @@ export default function JsonDiffTool({ initialInput }: ToolComponentProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <SplitGrid leftLabel="A" rightLabel="B">
         <ToolEditor label="A" value={a} onChange={setA} language="json" lineNumbers minRows={12} />
         <ToolEditor label="B" value={b} onChange={setB} language="json" lineNumbers minRows={12} />
-      </div>
+      </SplitGrid>
 
       {error && <p className="text-sm text-danger">{error}</p>}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
@@ -23,7 +24,7 @@ export default function CaseConverterTool({ initialInput }: ToolComponentProps) 
   );
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
+    <SplitGrid leftLabel="Text" rightLabel="Result">
       <ToolEditor
         label="Text"
         value={input}
@@ -55,6 +56,6 @@ export default function CaseConverterTool({ initialInput }: ToolComponentProps) 
           </div>
         ))}
       </div>
-    </div>
+    </SplitGrid>
   );
 }

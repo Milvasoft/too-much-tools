@@ -72,19 +72,6 @@ export default function EscapeTool({ initialInput }: ToolComponentProps) {
         input={
           <ToolEditor label="Input" value={input} onChange={setInput} minRows={14} />
         }
-        center={
-          <button
-            onClick={() => {
-              setMode((m) => (m === "escape" ? "unescape" : "escape"));
-              setInput(output || input);
-            }}
-            className="my-2 flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground-muted transition-colors hover:bg-surface-secondary"
-            title="Swap"
-            aria-label="Swap"
-          >
-            ⇄
-          </button>
-        }
         output={
           <ToolEditor
             label="Output"

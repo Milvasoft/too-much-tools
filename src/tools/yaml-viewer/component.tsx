@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
@@ -76,7 +77,7 @@ export default function YamlViewerTool({ initialInput }: ToolComponentProps) {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <SplitGrid leftLabel="YAML" rightLabel={view === "json" ? "JSON" : "Formatted YAML"}>
         <ToolEditor
           label="YAML"
           value={input}
@@ -100,7 +101,7 @@ export default function YamlViewerTool({ initialInput }: ToolComponentProps) {
             </>
           }
         />
-      </div>
+      </SplitGrid>
     </div>
   );
 }

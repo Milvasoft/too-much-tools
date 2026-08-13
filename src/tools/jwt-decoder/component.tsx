@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
@@ -51,7 +52,7 @@ export default function JwtDecoderTool({ initialInput }: ToolComponentProps) {
 
       {decoded && (
         <>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <SplitGrid leftLabel="Header" rightLabel="Payload">
             <ToolEditor label="Header" value={headerJson} readOnly language="json" minRows={6} />
             <ToolEditor
               label="Payload"
@@ -66,7 +67,7 @@ export default function JwtDecoderTool({ initialInput }: ToolComponentProps) {
                 </>
               }
             />
-          </div>
+          </SplitGrid>
 
           <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <div className="flex items-center justify-between border-b border-border bg-surface-secondary px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">

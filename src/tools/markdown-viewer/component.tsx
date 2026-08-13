@@ -6,6 +6,8 @@ import type { ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import type { EditorView } from "@codemirror/view";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
+import { ResizableSplit } from "@/components/tool/ResizableSplit";
+import { usePane } from "@/components/tool/paneContext";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { markdownToHtml } from "./logic";
@@ -105,6 +107,43 @@ const TOOLBAR: { label: string; title: string; run: (v: EditorView) => void }[] 
   { label: "🔗", title: "Link", run: (v) => insertLink(v) },
 ];
 
+function CollapseGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="m15 6-6 6 6 6" />
+    </svg>
+  );
+}
+
+/** Live preview pane. Consumes the pane context to expose its own collapse. */
+function PreviewPanel({ html }: { html: string }) {
+  const pane = usePane();
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-surface-secondary px-3">
+        {pane ? (
+          <button
+            type="button"
+            onClick={pane.collapse}
+            title="Collapse"
+            aria-label="Collapse preview"
+            className="-ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-foreground-subtle transition-colors hover:bg-surface hover:text-foreground"
+          >
+            <CollapseGlyph className="h-3.5 w-3.5" />
+          </button>
+        ) : null}
+        <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+          Preview
+        </span>
+      </div>
+      <div
+        className="markdown-preview min-h-0 flex-1 overflow-auto px-4 py-3 text-sm leading-relaxed text-foreground"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </div>
+  );
+}
+
 export default function MarkdownViewerTool({ initialInput }: ToolComponentProps) {
   const [docs, setDocs] = useState<Doc[]>([
     { id: newId(), name: "untitled.md", content: initialInput ?? STARTER },
@@ -112,8 +151,7 @@ export default function MarkdownViewerTool({ initialInput }: ToolComponentProps)
   const [activeId, setActiveId] = useState(docs[0].id);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [showFiles, setShowFiles] = useState(true);
-  const [showPreview, setShowPreview] = useState(true);
+  const [filesCollapsed, setFilesCollapsed] = useState(false);
   const cmRef = useRef<ReactCodeMirrorRef>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -186,24 +224,39 @@ export default function MarkdownViewerTool({ initialInput }: ToolComponentProps)
     }
   };
 
-  const gridClass =
-    showFiles && showPreview
-      ? "lg:grid-cols-[180px_1fr_1fr]"
-      : showFiles && !showPreview
-        ? "lg:grid-cols-[180px_1fr]"
-        : !showFiles && showPreview
-          ? "lg:grid-cols-[1fr_1fr]"
-          : "lg:grid-cols-[1fr]";
-
   return (
-    <div className={cn("grid grid-cols-1 gap-3", gridClass)}>
-      {/* File panel */}
-      {showFiles && (
-      <aside className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-surface-secondary px-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+    <div className="flex flex-col gap-3 lg:flex-row">
+      {/* File panel — its own collapse button folds it to a reopen strip. */}
+      {filesCollapsed ? (
+        <button
+          type="button"
+          onClick={() => setFilesCollapsed(false)}
+          title="Show files"
+          aria-label="Show files"
+          className="group flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-surface-secondary px-3 py-2 text-foreground-muted transition-colors hover:text-foreground lg:h-auto lg:w-9 lg:flex-col lg:px-0 lg:py-3"
+        >
+          <CollapseGlyph className="h-4 w-4 rotate-180" />
+          <span className="text-xs font-semibold uppercase tracking-wide lg:[writing-mode:vertical-rl] lg:rotate-180">
             Files
           </span>
+        </button>
+      ) : (
+      <aside className="flex shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface lg:w-48">
+        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-surface-secondary px-2">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setFilesCollapsed(true)}
+              title="Hide files"
+              aria-label="Hide files"
+              className="-ml-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-foreground-subtle transition-colors hover:bg-surface hover:text-foreground"
+            >
+              <CollapseGlyph className="h-3.5 w-3.5" />
+            </button>
+            <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+              Files
+            </span>
+          </div>
           <div className="flex items-center gap-0.5">
             <button
               onClick={() => addDoc(`untitled-${docs.length + 1}.md`, STARTER)}
@@ -278,20 +331,9 @@ export default function MarkdownViewerTool({ initialInput }: ToolComponentProps)
       </aside>
       )}
 
-      {/* Editor */}
-      <div className="flex min-h-0 flex-col gap-2">
+      {/* Editor + preview */}
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface px-2 py-1.5">
-          <button
-            title={showFiles ? "Hide files" : "Show files"}
-            onClick={() => setShowFiles((v) => !v)}
-            className={cn(
-              "flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-xs transition-colors hover:bg-surface-secondary",
-              showFiles ? "text-accent" : "text-foreground-muted",
-            )}
-          >
-            ▤
-          </button>
-          <span className="mx-0.5 h-5 w-px bg-border" />
           {TOOLBAR.map((t) => (
             <button
               key={t.title}
@@ -352,43 +394,26 @@ export default function MarkdownViewerTool({ initialInput }: ToolComponentProps)
                 </>
               )}
             </Menu>
-            <button
-              title={showPreview ? "Hide preview" : "Show preview"}
-              onClick={() => setShowPreview((v) => !v)}
-              className={cn(
-                "flex h-8 min-w-8 items-center justify-center rounded px-1.5 text-sm transition-colors hover:bg-surface-secondary",
-                showPreview ? "text-accent" : "text-foreground-muted",
-              )}
-            >
-              ▥
-            </button>
           </div>
         </div>
 
-        <ToolEditor
-          label={active.name}
-          value={active.content}
-          onChange={updateContent}
-          language="markdown"
-          minRows={20}
-          cmRef={cmRef}
+        <ResizableSplit
+          className="min-h-0 flex-1"
+          leftLabel={active.name}
+          rightLabel="Preview"
+          left={
+            <ToolEditor
+              label={active.name}
+              value={active.content}
+              onChange={updateContent}
+              language="markdown"
+              minRows={20}
+              cmRef={cmRef}
+            />
+          }
+          right={<PreviewPanel html={cleanHtml} />}
         />
       </div>
-
-      {/* Preview */}
-      {showPreview && (
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface">
-          <div className="flex h-9 shrink-0 items-center border-b border-border bg-surface-secondary px-3">
-            <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-              Preview
-            </span>
-          </div>
-          <div
-            className="markdown-preview min-h-0 flex-1 overflow-auto px-4 py-3 text-sm leading-relaxed text-foreground"
-            dangerouslySetInnerHTML={{ __html: cleanHtml }}
-          />
-        </div>
-      )}
     </div>
   );
 }

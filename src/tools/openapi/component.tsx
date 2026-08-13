@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
@@ -67,7 +68,7 @@ export default function OpenApiTool({ initialInput }: ToolComponentProps) {
   }, [input]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <SplitGrid leftLabel="Input" rightLabel="Output">
       <ToolEditor
         label="OpenAPI / Swagger (JSON or YAML)"
         value={input}
@@ -157,6 +158,6 @@ export default function OpenApiTool({ initialInput }: ToolComponentProps) {
           />
         )}
       </div>
-    </div>
+    </SplitGrid>
   );
 }

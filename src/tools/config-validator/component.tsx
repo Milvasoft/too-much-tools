@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { validateConfig, type ValidatorMode } from "./logic";
@@ -32,7 +33,7 @@ export default function ConfigValidatorTool({ initialInput }: ToolComponentProps
   );
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <SplitGrid leftLabel="Input" rightLabel="Result">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <div className="inline-flex overflow-hidden rounded-md border border-border">
@@ -87,6 +88,6 @@ export default function ConfigValidatorTool({ initialInput }: ToolComponentProps
           </div>
         )}
       </div>
-    </div>
+    </SplitGrid>
   );
 }

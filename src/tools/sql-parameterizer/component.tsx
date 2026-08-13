@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
 import { parameterize, type ParamStyle } from "./logic";
@@ -57,7 +58,7 @@ export default function SqlParameterizerTool({ initialInput }: ToolComponentProp
         </label>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <SplitGrid leftLabel="SQL" rightLabel="Result">
         <ToolEditor label="SQL" value={input} onChange={setInput} language="sql" lineNumbers minRows={16} />
         <div className="flex flex-col gap-3">
           <ToolEditor
@@ -82,7 +83,7 @@ export default function SqlParameterizerTool({ initialInput }: ToolComponentProp
             actions={<CopyButton size="sm" variant="ghost" value={paramsJson} />}
           />
         </div>
-      </div>
+      </SplitGrid>
     </div>
   );
 }

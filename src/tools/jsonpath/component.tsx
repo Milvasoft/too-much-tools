@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
 import { queryJsonPath } from "./logic";
@@ -61,7 +62,7 @@ export default function JsonPathTool({ initialInput }: ToolComponentProps) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <SplitGrid leftLabel="JSON" rightLabel="Matches">
         <ToolEditor
           label="JSON"
           value={json}
@@ -85,7 +86,7 @@ export default function JsonPathTool({ initialInput }: ToolComponentProps) {
             </>
           }
         />
-      </div>
+      </SplitGrid>
 
       {result && result.paths.length > 0 && (
         <div className="mt-3 overflow-hidden rounded-lg border border-border bg-surface">

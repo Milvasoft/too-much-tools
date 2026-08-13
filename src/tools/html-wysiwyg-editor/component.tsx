@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import DOMPurify from "dompurify";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
@@ -68,7 +69,7 @@ export default function HtmlWysiwygEditorTool(_: ToolComponentProps) {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <SplitGrid leftLabel="Editor" rightLabel="HTML">
       <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface">
         <div className="flex flex-wrap items-center gap-1 border-b border-border bg-surface-secondary px-2 py-1.5">
           {TOOLBAR.map((item) => (
@@ -109,6 +110,6 @@ export default function HtmlWysiwygEditorTool(_: ToolComponentProps) {
           {html}
         </pre>
       </div>
-    </div>
+    </SplitGrid>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { getDefinition } from "@/lib/registry";
 import { ToolEditor } from "@/components/tool/ToolEditor";
+import { SplitGrid } from "@/components/tool/SplitGrid";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { SendToMenu } from "@/components/tool/SendToMenu";
@@ -67,7 +68,7 @@ export default function JsonSchemaTool({ initialInput }: ToolComponentProps) {
       </div>
 
       {mode === "generate" ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <SplitGrid leftLabel="JSON" rightLabel="JSON Schema">
           <ToolEditor
             label="JSON"
             value={data}
@@ -91,13 +92,13 @@ export default function JsonSchemaTool({ initialInput }: ToolComponentProps) {
               </>
             }
           />
-        </div>
+        </SplitGrid>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <SplitGrid leftLabel="JSON data" rightLabel="JSON Schema">
             <ToolEditor label="JSON data" value={data} onChange={setData} language="json" lineNumbers minRows={18} />
             <ToolEditor label="JSON Schema" value={schema} onChange={setSchema} language="json" lineNumbers minRows={18} />
-          </div>
+          </SplitGrid>
           {validation && (
             <div
               className={`mt-3 rounded-lg border px-3 py-2 text-sm ${
