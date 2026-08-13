@@ -1,6 +1,7 @@
 # pnpm settings. pnpm 10+ reads configuration from this file instead of the
-# "pnpm" field in package.json. The `packages` list keeps older pnpm (v9, used
-# in CI) happy — it treats the repo root as the single project.
+# "pnpm" field in package.json. The `packages` list marks the repo root as the
+# single project. This file must be copied into the Docker image alongside
+# package.json/pnpm-lock.yaml, or `allowBuilds` below won't apply.
 packages:
   - .
 
