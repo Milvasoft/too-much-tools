@@ -137,39 +137,30 @@ export function HomeBrowser() {
         />
       </div>
 
-      {/* Category / tag filters */}
-      <div className="mb-6 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Chip active={filter.type === "all"} onClick={() => applyFilter({ type: "all" })}>
-            All
-          </Chip>
-          {CATEGORIES.map((c) => (
-            <Chip
-              key={c.id}
-              active={filter.type === "category" && filter.id === c.id}
-              onClick={() => applyFilter({ type: "category", id: c.id })}
-            >
-              {c.name}
-            </Chip>
-          ))}
-        </div>
-        {allTags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] uppercase tracking-wide text-foreground-subtle">
-              Tags
-            </span>
-            {allTags.map((t) => (
+      {/* Tag filters. Categories live in the page header as links to their own
+          landing pages, so they aren't duplicated here. Click an active tag to
+          clear it. */}
+      {allTags.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[11px] uppercase tracking-wide text-foreground-subtle">
+            Tags
+          </span>
+          {allTags.map((t) => {
+            const active = filter.type === "tag" && filter.id === t;
+            return (
               <Chip
                 key={t}
-                active={filter.type === "tag" && filter.id === t}
-                onClick={() => applyFilter({ type: "tag", id: t })}
+                active={active}
+                onClick={() =>
+                  applyFilter(active ? { type: "all" } : { type: "tag", id: t })
+                }
               >
                 {t}
               </Chip>
-            ))}
-          </div>
-        )}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {query.trim() && smart.length > 0 && (
         <div className="mb-6 rounded-lg border border-accent bg-accent-muted p-3">

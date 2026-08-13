@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCommandPalette } from "@/components/command-palette/CommandPaletteProvider";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { InstallButton } from "@/components/pwa/InstallButton";
 import { usePreference } from "@/lib/preferences/hooks";
 import { isMac } from "@/lib/util/platform";
 import { useEffect, useState } from "react";
@@ -69,6 +70,7 @@ export function AppHeader() {
         </button>
 
         <div className="flex shrink-0 items-center gap-2">
+          <InstallButton />
           <ThemeToggle />
           <a
             href="https://github.com/Milvasoft/too-much-tools"

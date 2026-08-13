@@ -25,6 +25,9 @@ const SIDE_BG: Record<DiffRowType, [string, string]> = {
 
 export default function TextCompareTool({ initialInput }: ToolComponentProps) {
   const [a, setA] = useState(initialInput ?? "");
+  useEffect(() => {
+    if (initialInput !== undefined) setA(initialInput);
+  }, [initialInput]);
   const [b, setB] = useState("");
   const [opts, setOpts] = useState<DiffOptions>({});
   const [result, setResult] = useState<DiffResult | null>(null);

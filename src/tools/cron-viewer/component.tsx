@@ -28,6 +28,9 @@ function fmt(d: Date): string {
 
 export default function CronViewerTool({ initialInput }: ToolComponentProps) {
   const [expr, setExpr] = useState(initialInput ?? "*/5 * * * *");
+  useEffect(() => {
+    if (initialInput !== undefined) setExpr(initialInput);
+  }, [initialInput]);
   const [dialect, setDialect] = usePreference("cronDialect");
 
   // Tick so "next executions" stay relative to the current time.

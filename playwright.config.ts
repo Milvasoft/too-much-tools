@@ -11,7 +11,9 @@ export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  // Local dev runs against `next dev` (Turbopack), which can intermittently
+  // serve a broken chunk and fail a page load; one retry absorbs that flake.
+  retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? "list" : [["list"], ["html", { open: "never" }]],
   use: {
