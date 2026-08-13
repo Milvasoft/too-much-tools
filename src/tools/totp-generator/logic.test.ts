@@ -87,13 +87,13 @@ describe("totp-generator", () => {
       algorithm: "SHA-256",
     });
     expect(uri).toBe(
-      "otpauth://totp/Acme%20Co%3Aalice%40example.com?secret=GEZDGNBVGY3TQOJQ&issuer=Acme+Co&algorithm=SHA256&digits=8&period=60",
+      "otpauth://totp/Acme%20Co:alice%40example.com?secret=GEZDGNBVGY3TQOJQ&issuer=Acme%20Co&algorithm=SHA256&digits=8&period=60",
     );
   });
 
   it("otpauthUri defaults issuer, account, digits and period when omitted", () => {
     const uri = otpauthUri("GEZDGNBVGY3TQOJQ");
-    expect(uri).toContain("issuer=Too+Much+Tools");
+    expect(uri).toContain("issuer=Too%20Much%20Tools");
     expect(uri).toContain("digits=6");
     expect(uri).toContain("period=30");
     expect(uri).toContain("algorithm=SHA1");

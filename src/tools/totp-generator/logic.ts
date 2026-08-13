@@ -116,13 +116,22 @@ export function otpauthUri(
   secretBase32: string,
   { issuer = "Too Much Tools", account = "user", digits = 6, period = 30, algorithm = "SHA-1" as OtpAlgorithm } = {},
 ): string {
-  const label = encodeURIComponent(`${issuer}:${account}`);
-  const params = new URLSearchParams({
+  // Label is "issuer:account" with each part percent-encoded but the colon kept
+  // literal as the separator (per the Key URI spec).
+  const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(account)}`;
+  // Build the query with encodeURIComponent (which encodes spaces as %20).
+  // URLSearchParams would encode spaces as "+", which authenticator apps read as
+  // a literal plus, so "Acme Co" would show up as "Acme+Co" and stop matching the
+  // label prefix.
+  const params: Record<string, string> = {
     secret: secretBase32,
     issuer,
     algorithm: algorithm.replace("-", ""),
     digits: String(digits),
     period: String(period),
-  });
-  return `otpauth://totp/${label}?${params.toString()}`;
+  };
+  const query = Object.entries(params)
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+    .join("&");
+  return `otpauth://totp/${label}?${query}`;
 }
