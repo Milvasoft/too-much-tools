@@ -6,7 +6,7 @@
   "license": "MIT",
   "packageManager": "pnpm@11.21.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "next dev",
@@ -21,7 +21,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "create-tool": "node scripts/create-tool.mjs"
+    "create-tool": "node scripts/create-tool.mjs",
+    "generate:content": "node scripts/generate-content-registry.mjs"
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.1",

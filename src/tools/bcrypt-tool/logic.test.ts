@@ -20,4 +20,28 @@ describe("bcrypt-tool", () => {
     expect(detectCost("$2b$12$abcdefghijklmnopqrstuv")).toBe(12);
     expect(detectCost("not-a-hash")).toBeNull();
   });
+
+  it("detects the cost factor across variant prefixes and whitespace", () => {
+    expect(detectCost("$2a$04$abcdefghijklmnopqrstuv")).toBe(4);
+    expect(detectCost("$2y$31$abcdefghijklmnopqrstuv")).toBe(31);
+    expect(detectCost("$2$04$abcdefghijklmnopqrstuv")).toBe(4);
+    expect(detectCost("  $2b$10$abcdefghijklmnopqrstuv  ")).toBe(10);
+  });
+
+  it("hashes and verifies at the minimum cost factor", async () => {
+    const hash = await hashPassword("min-cost", 4);
+    expect(detectCost(hash)).toBe(4);
+    expect(await verifyPassword("min-cost", hash)).toBe(true);
+  });
+
+  it("hashes and verifies an empty password", async () => {
+    const hash = await hashPassword("", 4);
+    expect(await verifyPassword("", hash)).toBe(true);
+    expect(await verifyPassword("not-empty", hash)).toBe(false);
+  });
+
+  it("returns false instead of throwing for a malformed hash", async () => {
+    expect(await verifyPassword("anything", "not-a-hash")).toBe(false);
+    expect(await verifyPassword("anything", "")).toBe(false);
+  });
 });

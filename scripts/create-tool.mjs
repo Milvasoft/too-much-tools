@@ -18,7 +18,7 @@ const [, , idArg, nameArg, categoryArg] = process.argv;
 
 if (!idArg || !/^[a-z0-9-]+$/.test(idArg)) {
   console.error(
-    "Usage: pnpm create-tool <tool-id> [\"Display Name\"] [category]\n" +
+    'Usage: pnpm create-tool <tool-id> ["Display Name"] [category]\n' +
       "tool-id must be lowercase kebab-case.",
   );
   process.exit(1);
@@ -114,6 +114,37 @@ export default function ${pascal}Tool({ initialInput }: ToolComponentProps) {
 `,
 );
 
+writeFileSync(
+  join(dir, "content.ts"),
+  `import { defineContent } from "@/lib/tool-sdk";
+
+/**
+ * The written half of the tool page. The tool UI is client-only, so this is the
+ * entire indexable body of /tools/${id}: write it properly, the tests in
+ * src/lib/content/content.test.ts enforce lengths, uniqueness and word count.
+ * Run \`pnpm generate:content\` after creating this file.
+ */
+export default defineContent({
+  // <title> minus the site name, 8-45 characters, keyword first.
+  title: "TODO: ${name}",
+  // 110-170 characters, one concrete sentence.
+  metaDescription: "TODO: what this tool does and what the user gets back.",
+  // H2 opening the written section, unique across the site.
+  heading: "TODO: a specific heading for this tool",
+  // 60-90 words: what it does, when you reach for it, why local matters here.
+  intro: "TODO",
+  steps: ["TODO: first step.", "TODO: second step.", "TODO: third step."],
+  notes: ["TODO: an optional paragraph about formats, limits or gotchas."],
+  faq: [
+    { question: "TODO?", answer: "TODO: 25-45 words, unique across the site." },
+    { question: "TODO?", answer: "TODO" },
+    { question: "TODO?", answer: "TODO" },
+  ],
+  related: [],
+});
+`,
+);
+
 // Register in src/tools/registry.ts
 const registryPath = join(root, "src", "tools", "registry.ts");
 let registry = readFileSync(registryPath, "utf8");
@@ -132,4 +163,5 @@ registry = registry.replace(/(\n\];\s*)$/, `\n${entryLine}$1`);
 writeFileSync(registryPath, registry);
 
 console.log(`✓ Created src/tools/${id}/ and registered it.`);
-console.log("  Next: fill in definition.ts, logic.ts and component.tsx.");
+console.log("  Next: fill in definition.ts, logic.ts, component.tsx and content.ts,");
+console.log("  then run `pnpm generate:content` so the page content is picked up.");

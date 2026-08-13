@@ -23,4 +23,32 @@ describe("json-yaml", () => {
   it("throws on invalid JSON", () => {
     expect(() => jsonToYaml("{not json}")).toThrow();
   });
+
+  it("throws on invalid YAML", () => {
+    expect(() => yamlToJson("key: [1,2")).toThrow();
+  });
+
+  it("throws on duplicate YAML keys", () => {
+    expect(() => yamlToJson("a: 1\na: 2\n")).toThrow();
+  });
+
+  it("treats empty YAML input as null", () => {
+    expect(yamlToJson("")).toBe("null");
+    expect(yamlToJson("   \n")).toBe("null");
+  });
+
+  it("respects a custom indent in yamlToJson", () => {
+    expect(yamlToJson("a: 1", 4)).toBe(JSON.stringify({ a: 1 }, null, 4));
+  });
+
+  it("round-trips unicode content", () => {
+    const original = { name: "İstanbul café 🎉", note: "line1\nline2" };
+    const back = JSON.parse(yamlToJson(jsonToYaml(JSON.stringify(original))));
+    expect(back).toEqual(original);
+  });
+
+  it("converts a top-level JSON array", () => {
+    const yaml = jsonToYaml("[1,2,3]");
+    expect(yaml.trim().split("\n")).toEqual(["- 1", "- 2", "- 3"]);
+  });
 });

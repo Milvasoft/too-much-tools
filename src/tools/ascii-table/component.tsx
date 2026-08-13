@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ASCII_TABLE, filterAscii, type AsciiRow } from "./logic";
 
 export default function AsciiTableTool({ initialInput }: ToolComponentProps) {
   const [query, setQuery] = useState(initialInput ?? "");
+  useEffect(() => {
+    if (initialInput !== undefined) setQuery(initialInput);
+  }, [initialInput]);
   const rows = useMemo(() => filterAscii(query), [query]);
 
   return (

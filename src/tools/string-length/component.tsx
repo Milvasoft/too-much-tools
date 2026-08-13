@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +20,12 @@ const FIELDS: { key: keyof ReturnType<typeof computeTextStats>; label: string }[
 
 export default function StringLengthTool({ initialInput }: ToolComponentProps) {
   const [text, setText] = useState(initialInput ?? "");
+
+  // Send-To seeds `initialInput` after mount, so sync it in (like every tool).
+  useEffect(() => {
+    if (initialInput !== undefined) setText(initialInput);
+  }, [initialInput]);
+
   const stats = useMemo(() => computeTextStats(text), [text]);
 
   return (

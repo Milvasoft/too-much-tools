@@ -9,20 +9,20 @@ export function ToolHeader({ definition }: { definition: ToolDefinition }) {
 
   return (
     <header className="mb-4 border-b border-border pb-4">
-      <div className="mb-1.5 flex items-center gap-2 text-xs text-foreground-subtle">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-1.5 flex items-center gap-2 text-xs text-foreground-subtle"
+      >
         <Link href="/" className="hover:text-foreground">
           Tools
         </Link>
         <span aria-hidden>/</span>
         {category ? (
-          <Link
-            href={`/?category=${category.id}`}
-            className="hover:text-foreground"
-          >
+          <Link href={`/tools/category/${category.id}`} className="hover:text-foreground">
             {category.name}
           </Link>
         ) : null}
-      </div>
+      </nav>
 
       <div className="flex items-start justify-between gap-4">
         <div>

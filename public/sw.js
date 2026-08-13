@@ -35,6 +35,24 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Explicit precache: the "Install for offline" button sends the full list of
+// page + asset URLs to cache so every tool works offline, not just visited ones.
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "CACHE_URLS" && Array.isArray(data.urls)) {
+    const port = event.ports && event.ports[0];
+    event.waitUntil(
+      caches.open(PAGE_CACHE).then(async (cache) => {
+        const results = await Promise.allSettled(
+          data.urls.map((u) => cache.add(u)),
+        );
+        const ok = results.filter((r) => r.status === "fulfilled").length;
+        if (port) port.postMessage({ ok, total: data.urls.length });
+      }),
+    );
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -72,6 +72,9 @@ export default function RegexTesterTool({ initialInput }: ToolComponentProps) {
   const [pattern, setPattern] = useState("([\\w.]+)@([\\w.]+)");
   const [flags, setFlags] = useState("g");
   const [text, setText] = useState(initialInput ?? EXAMPLE_TEXT);
+  useEffect(() => {
+    if (initialInput !== undefined) setText(initialInput);
+  }, [initialInput]);
   const [replacement, setReplacement] = useState("$1 [at] $2");
   const [engine, setEngine] = useState<RegexEngine>("js");
   const [tab, setTab] = useState<Tab>("list");

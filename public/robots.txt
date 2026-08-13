@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://toomuch.tools/sitemap.xml

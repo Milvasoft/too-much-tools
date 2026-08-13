@@ -24,4 +24,43 @@ describe("iban-validator", () => {
   it("rejects malformed input", () => {
     expect(parseIban("hello").error).toBeTruthy();
   });
+
+  it("rejects empty and whitespace-only input", () => {
+    expect(parseIban("").error).toBeTruthy();
+    expect(parseIban("").valid).toBe(false);
+    expect(parseIban("   ").error).toBeTruthy();
+  });
+
+  it("validates the shortest known IBAN length (Norway, 15 chars)", () => {
+    const r = parseIban("NO93 8601 1117 947");
+    expect(r.lengthExpected).toBe(15);
+    expect(r.valid).toBe(true);
+  });
+
+  it("validates the longest known IBAN length (Malta, 31 chars)", () => {
+    const r = parseIban("MT84 MALT 0110 0001 2345 MTLC AST0 01S");
+    expect(r.lengthExpected).toBe(31);
+    expect(r.valid).toBe(true);
+  });
+
+  it("falls back to checksum-only validation for a country not in the length table", () => {
+    // "XX" is not a real/registered country code, so no length is enforced;
+    // the check digits below satisfy mod-97 for this body.
+    const r = parseIban("XX361234567890");
+    expect(r.lengthExpected).toBeUndefined();
+    expect(r.error).toBeUndefined();
+    expect(r.valid).toBe(true);
+  });
+
+  it("reports the expected length in the error message when length mismatches", () => {
+    const r = parseIban("NO938601111794700");
+    expect(r.countryCode).toBe("NO");
+    expect(r.valid).toBe(false);
+    expect(r.error).toContain("15");
+  });
+
+  it("isValidIban mirrors parseIban's valid flag", () => {
+    expect(isValidIban("")).toBe(false);
+    expect(isValidIban("NO93 8601 1117 947")).toBe(true);
+  });
 });

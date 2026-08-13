@@ -1,12 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { inspect } from "./logic";
 
 export default function UnicodeInspectorTool({ initialInput }: ToolComponentProps) {
   const [text, setText] = useState(initialInput ?? "Aé😀");
+  useEffect(() => {
+    if (initialInput !== undefined) setText(initialInput);
+  }, [initialInput]);
   const chars = useMemo(() => inspect(text), [text]);
 
   return (

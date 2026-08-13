@@ -27,4 +27,30 @@ describe("json-string", () => {
   it("throws on invalid JSON", () => {
     expect(() => jsonToString("{not json}")).toThrow();
   });
+
+  it("throws on empty input to both directions", () => {
+    expect(() => jsonToString("")).toThrow();
+    expect(() => stringToJson("")).toThrow();
+  });
+
+  it("throws when a quoted literal decodes to non-JSON text", () => {
+    expect(() => stringToJson('"not json"')).toThrow();
+  });
+
+  it("round-trips unicode content (emoji and accented characters)", () => {
+    const original = { emoji: "😀", accented: "café" };
+    const literal = jsonToString(JSON.stringify(original));
+    expect(JSON.parse(stringToJson(literal))).toEqual(original);
+  });
+
+  it("round-trips embedded backslashes", () => {
+    const original = { path: "C:\\Users\\a" };
+    const literal = jsonToString(JSON.stringify(original));
+    expect(JSON.parse(stringToJson(literal))).toEqual(original);
+  });
+
+  it("honors a custom indent width, including 0 for compact output", () => {
+    expect(stringToJson('{"a":1,"b":2}', 4)).toBe('{\n    "a": 1,\n    "b": 2\n}');
+    expect(stringToJson('{"a":1,"b":2}', 0)).toBe('{"a":1,"b":2}');
+  });
 });

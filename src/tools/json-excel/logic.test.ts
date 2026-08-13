@@ -17,4 +17,26 @@ describe("json-excel", () => {
   it("computes the union of columns in order", () => {
     expect(columnsOf([{ a: 1 }, { b: 2 }, { a: 3, c: 4 }])).toEqual(["a", "b", "c"]);
   });
+
+  it("throws on empty or malformed JSON", () => {
+    expect(() => normalizeRows("")).toThrow();
+    expect(() => normalizeRows("   ")).toThrow();
+    expect(() => normalizeRows("{not json")).toThrow();
+  });
+
+  it("rejects a top-level null and arrays containing null", () => {
+    expect(() => normalizeRows("null")).toThrow();
+    expect(() => normalizeRows('[{"a":1}, null]')).toThrow();
+  });
+
+  it("accepts an empty array with no rows", () => {
+    expect(normalizeRows("[]")).toEqual([]);
+    expect(columnsOf([])).toEqual([]);
+  });
+
+  it("accepts rows whose values are nested objects/arrays", () => {
+    expect(normalizeRows('{"a":{"nested":1},"b":[1,2]}')).toEqual([
+      { a: { nested: 1 }, b: [1, 2] },
+    ]);
+  });
 });

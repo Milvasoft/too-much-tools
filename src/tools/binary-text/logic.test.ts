@@ -30,4 +30,29 @@ describe("binary-text", () => {
     expect(textToBinary("")).toBe("");
     expect(binaryToText("   ")).toBe("");
   });
+
+  it("encodes whitespace-only text (not treated as empty)", () => {
+    expect(textToBinary(" ")).toBe("00100000");
+    expect(binaryToText("00100000")).toBe(" ");
+  });
+
+  it("supports custom separators", () => {
+    expect(textToBinary("Hi", "")).toBe("0100100001101001");
+    expect(textToBinary("Hi", "\n")).toBe("01001000\n01101001");
+  });
+
+  it("round-trips an emoji (surrogate pair) as 4 UTF-8 bytes", () => {
+    const s = "😀";
+    const bin = textToBinary(s);
+    expect(bin.split(" ")).toHaveLength(4);
+    expect(binaryToText(bin)).toBe(s);
+  });
+
+  it("decodes groups separated by mixed whitespace (tabs, newlines)", () => {
+    expect(binaryToText("01001000\t01101001\n")).toBe("Hi");
+  });
+
+  it("rejects a bit count that is not a multiple of 8 even with valid separators", () => {
+    expect(() => binaryToText("0000000")).toThrow(); // 7 bits
+  });
 });

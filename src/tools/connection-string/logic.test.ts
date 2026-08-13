@@ -34,4 +34,47 @@ describe("connection-string", () => {
   it("rejects non-object JSON", () => {
     expect(() => jsonToConnectionString("[1,2]")).toThrow();
   });
+
+  it("rejects malformed JSON", () => {
+    expect(() => jsonToConnectionString("{not json}")).toThrow();
+  });
+
+  it("last value wins for a duplicate key", () => {
+    expect(parseConnectionString("A=1;A=2")).toEqual({ A: "2" });
+  });
+
+  it("ignores segments without '='", () => {
+    expect(parseConnectionString("Server=localhost;JustAFlag;Database=test")).toEqual({
+      Server: "localhost",
+      Database: "test",
+    });
+  });
+
+  it("ignores segments with a blank key", () => {
+    expect(parseConnectionString("  =value;A=1")).toEqual({ A: "1" });
+  });
+
+  it("trims whitespace around keys and values", () => {
+    expect(parseConnectionString(" Server = localhost ; Database = test ")).toEqual({
+      Server: "localhost",
+      Database: "test",
+    });
+  });
+
+  it("returns an empty object for empty input", () => {
+    expect(parseConnectionString("")).toEqual({});
+  });
+
+  it("renders null/missing values as empty strings", () => {
+    expect(jsonToConnectionString('{"A":null,"B":"x"}')).toBe("A=;B=x");
+  });
+
+  it("stringifies non-string JSON values", () => {
+    expect(jsonToConnectionString('{"A":1,"B":true}')).toBe("A=1;B=true");
+  });
+
+  it("respects a custom indent in connectionStringToJson", () => {
+    const json = connectionStringToJson("A=1", 4);
+    expect(json).toBe(JSON.stringify({ A: "1" }, null, 4));
+  });
 });
