@@ -39,6 +39,28 @@ async function mapLimit<T>(
 // not registered in dev, and dev chunks change on every reload).
 const ENABLED = process.env.NODE_ENV === "production";
 
+/**
+ * Whether the app already looks cached for offline use. The source of truth is
+ * the service worker's page cache (named `${VERSION}-pages`), so this stays
+ * correct across refreshes and self-corrects if the cache is cleared or the SW
+ * version bumps (which wipes the old cache). We treat it as "installed" only if
+ * most of the routes are present, so ordinary browsing (which caches a handful
+ * of visited pages) doesn't trip it.
+ */
+async function isOfflineReady(totalRoutes: number): Promise<boolean> {
+  if (typeof caches === "undefined") return false;
+  try {
+    const names = await caches.keys();
+    const pageCache = names.find((n) => n.endsWith("-pages"));
+    if (!pageCache) return false;
+    const cache = await caches.open(pageCache);
+    const keys = await cache.keys();
+    return keys.length >= Math.max(1, Math.floor(totalRoutes * 0.9));
+  } catch {
+    return false;
+  }
+}
+
 export function InstallButton() {
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
@@ -46,13 +68,27 @@ export function InstallButton() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    setVisible(ENABLED && "serviceWorker" in navigator);
+    const enabled = ENABLED && "serviceWorker" in navigator;
+    setVisible(enabled);
+
+    let cancelled = false;
+    // If the app was already cached in a previous session, reflect that on load
+    // instead of resetting to "Install for offline" on every refresh.
+    if (enabled) {
+      isOfflineReady(pageRoutes().length).then((ready) => {
+        if (ready && !cancelled) setStatus("ready");
+      });
+    }
+
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setInstallEvent(e as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+    };
   }, []);
 
   if (!visible) return null;
