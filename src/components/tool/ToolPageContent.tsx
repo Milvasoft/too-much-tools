@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/util/AppLink";
 import type { ToolContent, ToolDefinition } from "@/lib/tool-sdk";
 import { getCategory } from "@/lib/tool-sdk";
 import { getRelatedDefinitions } from "@/lib/content";

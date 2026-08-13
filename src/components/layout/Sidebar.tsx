@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink as Link } from "@/components/util/AppLink";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { CATEGORIES } from "@/lib/tool-sdk";

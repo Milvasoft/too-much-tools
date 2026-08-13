@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/util/AppLink";
 import { SITE } from "@/lib/site";
 import { getAllDefinitions, getDefinitionsByCategory } from "@/lib/registry";
 import { CATEGORIES } from "@/lib/tool-sdk";

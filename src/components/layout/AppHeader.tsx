@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink as Link } from "@/components/util/AppLink";
 import Image from "next/image";
 import { useCommandPalette } from "@/components/command-palette/CommandPaletteProvider";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";

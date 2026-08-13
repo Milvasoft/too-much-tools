@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/util/AppLink";
 import { notFound } from "next/navigation";
 import { CATEGORIES, getCategory } from "@/lib/tool-sdk";
 import type { ToolCategoryId } from "@/lib/tool-sdk";
