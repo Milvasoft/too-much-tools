@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { analyzePassword } from "./logic";
 
@@ -14,6 +14,9 @@ const BAR_COLORS = [
 
 export default function PasswordStrengthAnalyserTool({ initialInput }: ToolComponentProps) {
   const [pw, setPw] = useState(initialInput ?? "");
+  useEffect(() => {
+    if (initialInput !== undefined) setPw(initialInput);
+  }, [initialInput]);
   const [reveal, setReveal] = useState(false);
 
   const result = useMemo(() => analyzePassword(pw), [pw]);

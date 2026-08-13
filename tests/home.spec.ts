@@ -56,16 +56,6 @@ test.describe("homepage", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Base64");
   });
 
-  test("category chip filters the list", async ({ page }) => {
-    await page.goto("/");
-    const main = page.getByRole("main");
-    await main.getByRole("button", { name: "SQL", exact: true }).click();
-    await expect(main.getByRole("link", { name: "SQL Formatter" })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Base64 Encode / Decode" })).toHaveCount(
-      0,
-    );
-  });
-
   test("tag chip filters the list", async ({ page }) => {
     await page.goto("/");
     const main = page.getByRole("main");

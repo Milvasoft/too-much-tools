@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ToolComponentProps } from "@/lib/tool-sdk";
 import { ToolEditor } from "@/components/tool/ToolEditor";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +12,9 @@ const EXAMPLE =
 
 export default function CsvViewerTool({ initialInput }: ToolComponentProps) {
   const [text, setText] = useState(initialInput ?? EXAMPLE);
+  useEffect(() => {
+    if (initialInput !== undefined) setText(initialInput);
+  }, [initialInput]);
   const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
