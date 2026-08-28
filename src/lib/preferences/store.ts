@@ -11,6 +11,20 @@
 
 export type ThemePreference = "light" | "dark" | "system";
 
+/**
+ * Fake Data generator configuration (the schema + output choices, never the
+ * generated rows). Field type/format are stored as plain strings to avoid
+ * coupling this store to the tool's union types.
+ */
+export interface FakeDataPrefs {
+  fields: { name: string; type: string }[];
+  count: number;
+  format: string;
+  tableName: string;
+  /** SQL: emit a single multi-row INSERT instead of one statement per row. */
+  sqlBulk?: boolean;
+}
+
 export interface Preferences {
   theme: ThemePreference;
   favorites: string[]; // tool ids
@@ -22,6 +36,8 @@ export interface Preferences {
   sidebarCollapsed: boolean;
   /** Category ids whose group is collapsed in the sidebar. */
   collapsedCategories: string[];
+  /** Remembered Fake Data generator setup (null until first used). */
+  fakeData: FakeDataPrefs | null;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -33,6 +49,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   density: "comfortable",
   sidebarCollapsed: false,
   collapsedCategories: [],
+  fakeData: null,
 };
 
 const STORAGE_KEY = "tmt.preferences.v1";

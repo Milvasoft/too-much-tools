@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { ToolDefinition } from "@/lib/tool-sdk";
+import type { ToolDataType, ToolDefinition } from "@/lib/tool-sdk";
 import { getSendToTargets } from "@/lib/registry";
 import { stageTransfer } from "@/lib/transfer/transfer";
 import { Button } from "@/components/ui/Button";
@@ -16,15 +16,22 @@ import { Button } from "@/components/ui/Button";
 export function SendToMenu({
   source,
   value,
+  outputType,
 }: {
   source: ToolDefinition;
   value: string;
+  /** Override the source's static output type (for tools whose output format is chosen at runtime). */
+  outputType?: ToolDataType;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const targets = useMemo(() => getSendToTargets(source), [source]);
+  const effectiveType = outputType ?? source.outputType;
+  const targets = useMemo(
+    () => getSendToTargets(source, effectiveType),
+    [source, effectiveType],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +53,7 @@ export function SendToMenu({
     stageTransfer({
       toolId: target.id,
       value,
-      sourceType: source.outputType,
+      sourceType: effectiveType,
       sourceToolId: source.id,
     });
     setOpen(false);

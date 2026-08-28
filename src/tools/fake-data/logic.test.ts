@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { FAKE_TYPES, formatOutput, generateRows, generateValue } from "./logic";
+import {
+  FAKE_TYPES,
+  formatOutput,
+  formatRows,
+  generateRows,
+  generateValue,
+  isValidTckn,
+  isValidTrIban,
+  isValidVkn,
+} from "./logic";
 
 describe("fake-data", () => {
   it("generates rows matching the schema", () => {
@@ -64,6 +73,18 @@ describe("fake-data", () => {
     word: (v) => expect(String(v)).toMatch(/^[a-z]+$/),
     sentence: (v) => expect(String(v).split(" ").length).toBeGreaterThanOrEqual(5),
     color: (v) => expect(String(v)).toMatch(/^#[0-9a-f]{6}$/),
+    tckn: (v) => {
+      expect(String(v)).toMatch(/^[1-9]\d{10}$/);
+      expect(isValidTckn(String(v))).toBe(true);
+    },
+    vkn: (v) => {
+      expect(String(v)).toMatch(/^\d{10}$/);
+      expect(isValidVkn(String(v))).toBe(true);
+    },
+    iban: (v) => {
+      expect(String(v)).toMatch(/^TR\d{24}$/);
+      expect(isValidTrIban(String(v))).toBe(true);
+    },
   };
 
   it("produces validly formatted values for every fake type", () => {
@@ -116,5 +137,43 @@ describe("fake-data", () => {
   it("escapes single quotes in SQL string values", () => {
     const rows = [{ name: "O'Brien" }];
     expect(formatOutput(rows, "sql", "t")).toContain(`'O''Brien'`);
+  });
+
+  it("formats plain output as values only, no header or delimiters", () => {
+    const rows = [
+      { tckn: "10000000146", city: "Istanbul" },
+      { tckn: "10000000254", city: "Ankara" },
+    ];
+    expect(formatOutput(rows, "plain")).toBe(
+      "10000000146 Istanbul\n10000000254 Ankara",
+    );
+  });
+
+  it("emits a single multi-row INSERT when sqlBulk is set", () => {
+    const rows = [{ id: 1, name: "Ada" }, { id: 2, name: "Al" }];
+    expect(formatOutput(rows, "sql", "users", true)).toBe(
+      'INSERT INTO users ("id", "name") VALUES\n  (1, \'Ada\'),\n  (2, \'Al\');',
+    );
+    expect(formatRows(rows, "sql", "users", true)).toEqual(["(1, 'Ada')", "(2, 'Al')"]);
+  });
+
+  it("formatRows returns one string per record for each format", () => {
+    const rows = [{ id: 1, name: "Ada" }, { id: 2, name: "Al" }];
+    expect(formatRows(rows, "json")).toEqual(['{"id":1,"name":"Ada"}', '{"id":2,"name":"Al"}']);
+    expect(formatRows(rows, "csv")).toEqual(["1,Ada", "2,Al"]);
+    expect(formatRows(rows, "plain")).toEqual(["1 Ada", "2 Al"]);
+    expect(formatRows(rows, "sql", "t")[0]).toBe(
+      'INSERT INTO t ("id", "name") VALUES (1, \'Ada\');',
+    );
+    expect(formatRows([], "csv")).toEqual([]);
+  });
+
+  it("rejects malformed or bad-checksum TCKN, VKN and IBAN", () => {
+    expect(isValidTckn("00000000000")).toBe(false); // leading zero
+    expect(isValidTckn("12345678901")).toBe(false); // bad checksum
+    expect(isValidVkn("1234567890")).toBe(true); // valid (check digit 0)
+    expect(isValidVkn("1234567891")).toBe(false); // wrong check digit
+    expect(isValidTrIban("TR000000000000000000000000")).toBe(false);
+    expect(isValidTrIban("DE00")).toBe(false);
   });
 });

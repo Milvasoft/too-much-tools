@@ -21,12 +21,15 @@ export type FakeType =
   | "ipv4"
   | "word"
   | "sentence"
-  | "color";
+  | "color"
+  | "tckn"
+  | "vkn"
+  | "iban";
 
 export const FAKE_TYPES: FakeType[] = [
   "firstName", "lastName", "fullName", "email", "username", "phone", "uuid",
   "int", "decimal", "boolean", "date", "datetime", "company", "city", "country",
-  "street", "url", "ipv4", "word", "sentence", "color",
+  "street", "url", "ipv4", "word", "sentence", "color", "tckn", "vkn", "iban",
 ];
 
 export interface FakeField {
@@ -34,7 +37,7 @@ export interface FakeField {
   type: FakeType;
 }
 
-export type OutputFormat = "json" | "csv" | "sql";
+export type OutputFormat = "json" | "csv" | "sql" | "plain";
 
 const FIRST = "James Mary John Patricia Robert Jennifer Ada Grace Linus Alan Katherine Margaret Omar Yuki Sofia Chen Priya Diego Fatima Noah".split(" ");
 const LAST = "Smith Johnson Williams Brown Jones Lovelace Hopper Turing Torvalds Curie Hamilton Khan Tanaka Garcia Nakamura Patel Rossi Haddad Kim Silva".split(" ");
@@ -50,6 +53,81 @@ const pick = <T>(a: T[]): T => a[r(a.length)];
 
 function slug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+// --- Turkish national IDs and IBAN (valid checksums, still random data) ------
+
+/** Random valid Türkiye T.C. Kimlik No (11 digits, RFC-less official rules). */
+export function randomTckn(): string {
+  const d = [1 + r(9)]; // first digit is 1..9
+  for (let i = 1; i < 9; i++) d.push(r(10));
+  const odd = d[0] + d[2] + d[4] + d[6] + d[8];
+  const even = d[1] + d[3] + d[5] + d[7];
+  d.push((((odd * 7 - even) % 10) + 10) % 10); // 10th digit
+  d.push(d.reduce((a, b) => a + b, 0) % 10); // 11th digit
+  return d.join("");
+}
+
+export function isValidTckn(s: string): boolean {
+  if (!/^[1-9]\d{10}$/.test(s)) return false;
+  const d = [...s].map(Number);
+  const odd = d[0] + d[2] + d[4] + d[6] + d[8];
+  const even = d[1] + d[3] + d[5] + d[7];
+  const c10 = (((odd * 7 - even) % 10) + 10) % 10;
+  const c11 = d.slice(0, 10).reduce((a, b) => a + b, 0) % 10;
+  return d[9] === c10 && d[10] === c11;
+}
+
+/** Random valid Türkiye Vergi Kimlik No (VKN, 10 digits). */
+export function randomVkn(): string {
+  const v: number[] = Array.from({ length: 9 }, () => r(10));
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    const tmp = (v[i] + (9 - i)) % 10;
+    sum += tmp === 9 ? 9 : (tmp * 2 ** (9 - i)) % 9;
+  }
+  v.push((10 - (sum % 10)) % 10);
+  return v.join("");
+}
+
+export function isValidVkn(s: string): boolean {
+  if (!/^\d{10}$/.test(s)) return false;
+  const v = [...s].map(Number);
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    const tmp = (v[i] + (9 - i)) % 10;
+    sum += tmp === 9 ? 9 : (tmp * 2 ** (9 - i)) % 9;
+  }
+  return ((10 - (sum % 10)) % 10) === v[9];
+}
+
+/** ISO 7064 mod-97-10 over the digit string (letters already expanded). */
+function mod97(numeric: string): number {
+  let rem = 0;
+  for (const ch of numeric) rem = (rem * 10 + (ch.charCodeAt(0) - 48)) % 97;
+  return rem;
+}
+
+function ibanCheckDigits(country: string, bban: string): string {
+  const rearranged = `${bban}${country}00`;
+  const numeric = rearranged.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  return String(98 - mod97(numeric)).padStart(2, "0");
+}
+
+/** Random valid Türkiye IBAN: TR + 2 check + 5 bank + 1 reserved + 16 account. */
+export function randomTrIban(): string {
+  const bban =
+    String(r(100000)).padStart(5, "0") +
+    "0" +
+    Array.from({ length: 16 }, () => r(10)).join("");
+  return `TR${ibanCheckDigits("TR", bban)}${bban}`;
+}
+
+export function isValidTrIban(s: string): boolean {
+  if (!/^TR\d{24}$/.test(s)) return false;
+  const rearranged = s.slice(4) + s.slice(0, 4);
+  const numeric = rearranged.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  return mod97(numeric) === 1;
 }
 
 export function generateValue(type: FakeType): string | number | boolean {
@@ -96,6 +174,12 @@ export function generateValue(type: FakeType): string | number | boolean {
       return Array.from({ length: 5 + r(6) }, () => pick(WORDS)).join(" ");
     case "color":
       return "#" + r(0x1000000).toString(16).padStart(6, "0");
+    case "tckn":
+      return randomTckn();
+    case "vkn":
+      return randomVkn();
+    case "iban":
+      return randomTrIban();
   }
 }
 
@@ -123,28 +207,58 @@ function csvValue(v: unknown): string {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+const plainValue = (v: unknown): string => (v === null || v === undefined ? "" : String(v));
+
+/** A SQL value tuple like `(1, 'Ada', 0)` for one record. */
+const sqlTuple = (row: Record<string, unknown>, cols: string[]): string =>
+  `(${cols.map((c) => sqlValue(row[c])).join(", ")})`;
+
+/**
+ * One formatted string per record, used for the per-row copy list in the UI.
+ * When `sqlBulk` is set, SQL rows are the bare value tuples (the shared
+ * `INSERT INTO … VALUES` header lives in {@link formatOutput}).
+ */
+export function formatRows(
+  rows: Record<string, string | number | boolean>[],
+  format: OutputFormat,
+  tableName = "data",
+  sqlBulk = false,
+): string[] {
+  if (rows.length === 0) return [];
+  const cols = Object.keys(rows[0]);
+  switch (format) {
+    case "json":
+      return rows.map((row) => JSON.stringify(row));
+    case "csv":
+      return rows.map((row) => cols.map((c) => csvValue(row[c])).join(","));
+    case "plain":
+      return rows.map((row) => cols.map((c) => plainValue(row[c])).join(" "));
+    case "sql": {
+      if (sqlBulk) return rows.map((row) => sqlTuple(row, cols));
+      const colList = cols.map((c) => `"${c}"`).join(", ");
+      return rows.map((row) => `INSERT INTO ${tableName} (${colList}) VALUES ${sqlTuple(row, cols)};`);
+    }
+  }
+}
+
 export function formatOutput(
   rows: Record<string, string | number | boolean>[],
   format: OutputFormat,
   tableName = "data",
+  sqlBulk = false,
 ): string {
   if (rows.length === 0) return "";
   const cols = Object.keys(rows[0]);
   if (format === "json") return JSON.stringify(rows, null, 2);
+  // CSV keeps a header row.
   if (format === "csv") {
-    return [
-      cols.map(csvValue).join(","),
-      ...rows.map((row) => cols.map((c) => csvValue(row[c])).join(",")),
-    ].join("\n");
+    return [cols.map(csvValue).join(","), ...formatRows(rows, "csv")].join("\n");
   }
-  // SQL
-  const colList = cols.map((c) => `"${c}"`).join(", ");
-  return rows
-    .map(
-      (row) =>
-        `INSERT INTO ${tableName} (${colList}) VALUES (${cols
-          .map((c) => sqlValue(row[c]))
-          .join(", ")});`,
-    )
-    .join("\n");
+  // A single multi-row INSERT: one header + comma-separated value tuples.
+  if (format === "sql" && sqlBulk) {
+    const colList = cols.map((c) => `"${c}"`).join(", ");
+    const tuples = formatRows(rows, "sql", tableName, true).map((t) => `  ${t}`);
+    return `INSERT INTO ${tableName} (${colList}) VALUES\n${tuples.join(",\n")};`;
+  }
+  return formatRows(rows, format, tableName, sqlBulk).join("\n");
 }

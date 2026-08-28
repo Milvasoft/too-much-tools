@@ -27,17 +27,37 @@ function accepts(target: ToolDataType, source: ToolDataType): boolean {
   return COERCIONS[target]?.includes(source) ?? false;
 }
 
+/** The single most obvious destination for each data type, floated to the top. */
+const PRIMARY_TARGET: Partial<Record<ToolDataType, string>> = {
+  json: "json-viewer",
+  csv: "csv-viewer",
+  sql: "sql-formatter",
+  xml: "xml-formatter",
+  yaml: "yaml-viewer",
+  markdown: "markdown-viewer",
+};
+
 /**
- * Given the tool the user is currently in (its `outputType`), return the tools
- * that can meaningfully receive that output. The source tool is excluded, and
- * server tools are still eligible (compatibility is about data, not execution).
+ * Return the tools that can meaningfully receive an output of the given type.
+ * By default this is the source tool's static `outputType`, but callers whose
+ * output type varies at runtime (e.g. the Fake Data generator switching between
+ * JSON/CSV/SQL) can pass an explicit `outputType` override. The source tool is
+ * excluded; server tools stay eligible (compatibility is about data, not
+ * execution). The primary destination for the type is listed first.
  */
-export function getSendToTargets(source: ToolDefinition): ToolDefinition[] {
-  const outputType = source.outputType;
+export function getSendToTargets(
+  source: ToolDefinition,
+  outputType: ToolDataType | undefined = source.outputType,
+): ToolDefinition[] {
   if (!outputType) return [];
+  const primary = PRIMARY_TARGET[outputType];
 
   return getAllDefinitions()
     .filter((d) => d.id !== source.id)
     .filter((d) => d.inputType !== undefined && accepts(d.inputType, outputType))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => {
+      if (a.id === primary) return -1;
+      if (b.id === primary) return 1;
+      return a.name.localeCompare(b.name);
+    });
 }
