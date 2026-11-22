@@ -16,7 +16,8 @@ test("Case Converter produces camelCase", async ({ page }) => {
 test("Fake Data Generator outputs rows", async ({ page }) => {
   await page.goto("/tools/fake-data");
   await page.getByRole("button", { name: "Generate" }).click();
-  await expect(editor(page, 0)).toContainText('"name"');
+  // Since the output-format change the rows are listed as text lines, not in an editor.
+  await expect(page.getByText(/"name":/).first()).toBeVisible();
 });
 
 test("ID Generator produces UUIDs", async ({ page }) => {
